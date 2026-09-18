@@ -30,84 +30,87 @@
 
 #include <lwip/sockets.h>
 
-static int32_t (*syscalls[])(void) = {
-  [__SYS_FORK]        = sys_fork,
-  [__SYS_EXEC]        = sys_exec,
-  [__SYS_WAIT]        = sys_wait,
-  [__SYS_EXIT]        = sys_exit,
-  [__SYS_GETPID]      = sys_getpid,
-  [__SYS_GETPPID]     = sys_getppid,
-  [__SYS_CHDIR]       = sys_chdir,
-  [__SYS_FCHDIR]      = sys_fchdir,
-  [__SYS_OPEN]        = sys_open,
-  [__SYS_FCNTL]       = sys_fcntl,
-  [__SYS_UMASK]       = sys_umask,
-  [__SYS_MKNOD]       = sys_mknod,
-  [__SYS_LINK]        = sys_link,
-  [__SYS_UNLINK]      = sys_unlink,
-  [__SYS_RMDIR]       = sys_rmdir,
-  [__SYS_CLOSE]       = sys_close,
-  [__SYS_SBRK]        = sys_sbrk,
-  [__SYS_UNAME]       = sys_uname,
-  [__SYS_CHMOD]       = sys_chmod,
-  [__SYS_CLOCK_TIME]  = sys_clock_time,
-  [__SYS_SOCKET]      = sys_socket,
-  [__SYS_BIND]        = sys_bind,
-  [__SYS_LISTEN]      = sys_listen,
-  [__SYS_ACCEPT]      = sys_accept,
-  [__SYS_CONNECT]     = sys_connect,
-  [__SYS_TEST]        = sys_test,
-  [__SYS_SIGACTION]   = sys_sigaction,
-  [__SYS_SIGRETURN]   = sys_sigreturn,
-  [__SYS_SIGPENDING]  = sys_sigpending,
-  [__SYS_SIGPROCMASK] = sys_sigprocmask,
-  [__SYS_NANOSLEEP]   = sys_nanosleep,
-  [__SYS_RECVFROM]    = sys_recvfrom,
-  [__SYS_SENDTO]      = sys_sendto,
-  [__SYS_SETSOCKOPT]  = sys_setsockopt,
-  [__SYS_GETUID]      = sys_getuid,
-  [__SYS_GETEUID]     = sys_geteuid,
-  [__SYS_GETGID]      = sys_getgid,
-  [__SYS_GETEGID]     = sys_getegid,
-  [__SYS_GETPGID]     = sys_getpgid,
-  [__SYS_SETPGID]     = sys_setpgid,
-  [__SYS_ACCESS]      = sys_access,
-  [__SYS_PIPE]        = sys_pipe,
-  [__SYS_MMAP]        = sys_mmap,
-  [__SYS_SELECT]      = sys_select,
-  [__SYS_SIGSUSPEND]  = sys_sigsuspend,
-  [__SYS_KILL]        = sys_kill,
-  [__SYS_READLINK]    = sys_readlink,
-  [__SYS_TIMES]       = sys_times,
-  [__SYS_MOUNT]       = sys_mount,
+static int32_t (*syscalls[])(struct Thread *) = {
+  [__SYS_FORK]          = sys_fork,
+  [__SYS_EXEC]          = sys_exec,
+  [__SYS_WAIT]          = sys_wait,
+  [__SYS_EXIT]          = sys_exit,
+  [__SYS_GETPID]        = sys_getpid,
+  [__SYS_GETPPID]       = sys_getppid,
+  [__SYS_CHDIR]         = sys_chdir,
+  [__SYS_FCHDIR]        = sys_fchdir,
+  [__SYS_OPEN]          = sys_open,
+  [__SYS_FCNTL]         = sys_fcntl,
+  [__SYS_UMASK]         = sys_umask,
+  [__SYS_MKNOD]         = sys_mknod,
+  [__SYS_LINK]          = sys_link,
+  [__SYS_UNLINK]        = sys_unlink,
+  [__SYS_RMDIR]         = sys_rmdir,
+  [__SYS_CLOSE]         = sys_close,
+  [__SYS_SBRK]          = sys_sbrk,
+  [__SYS_UNAME]         = sys_uname,
+  [__SYS_CHMOD]         = sys_chmod,
+  [__SYS_CLOCK_TIME]    = sys_clock_time,
+  [__SYS_SOCKET]        = sys_socket,
+  [__SYS_BIND]          = sys_bind,
+  [__SYS_LISTEN]        = sys_listen,
+  [__SYS_ACCEPT]        = sys_accept,
+  [__SYS_CONNECT]       = sys_connect,
+  [__SYS_TEST]          = sys_test,
+  [__SYS_SIGACTION]     = sys_sigaction,
+  [__SYS_SIGRETURN]     = sys_sigreturn,
+  [__SYS_SIGPENDING]    = sys_sigpending,
+  [__SYS_SIGPROCMASK]   = sys_sigprocmask,
+  [__SYS_NANOSLEEP]     = sys_nanosleep,
+  [__SYS_RECVFROM]      = sys_recvfrom,
+  [__SYS_SENDTO]        = sys_sendto,
+  [__SYS_SETSOCKOPT]    = sys_setsockopt,
+  [__SYS_GETUID]        = sys_getuid,
+  [__SYS_GETEUID]       = sys_geteuid,
+  [__SYS_GETGID]        = sys_getgid,
+  [__SYS_GETEGID]       = sys_getegid,
+  [__SYS_GETPGID]       = sys_getpgid,
+  [__SYS_SETPGID]       = sys_setpgid,
+  [__SYS_ACCESS]        = sys_access,
+  [__SYS_PIPE]          = sys_pipe,
+  [__SYS_MMAP]          = sys_mmap,
+  [__SYS_SELECT]        = sys_select,
+  [__SYS_SIGSUSPEND]    = sys_sigsuspend,
+  [__SYS_KILL]          = sys_kill,
+  [__SYS_READLINK]      = sys_readlink,
+  [__SYS_TIMES]         = sys_times,
+  [__SYS_MOUNT]         = sys_mount,
   [__SYS_GETHOSTBYNAME] = sys_gethostbyname,
-  [__SYS_SETITIMER]   = sys_setitimer,
-  [__SYS_RENAME]      = sys_rename,
-  [__SYS_CHOWN]       = sys_chown,
-  [__SYS_UTIME]       = sys_utime,
-  [__SYS_SYMLINK]     = sys_symlink,
-  [__SYS_IPC_SEND]    = sys_ipc_send,
-  [__SYS_IPC_SENDV]   = sys_ipc_sendv,
+  [__SYS_SETITIMER]     = sys_setitimer,
+  [__SYS_RENAME]        = sys_rename,
+  [__SYS_CHOWN]         = sys_chown,
+  [__SYS_UTIME]         = sys_utime,
+  [__SYS_SYMLINK]       = sys_symlink,
+  [__SYS_IPC_SEND]      = sys_ipc_send,
+  [__SYS_IPC_SENDV]     = sys_ipc_sendv,
 };
 
 int32_t
-sys_dispatch(void)
+sys_dispatch(struct Thread *my_thread)
 {
   int num;
 
-  if ((num = sys_arch_get_num()) < 0)
+  if ((num = sys_arch_get_num(my_thread)) < 0)
     return num;
 
   if ((num < (int) ARRAY_SIZE(syscalls)) && syscalls[num]) {
-    int r = syscalls[num]();
+    int r = syscalls[num](my_thread);
 
-    //if (r < 0)
-    //cprintf("[%d %s] syscall(%d) -> %d\n", process_current()->pid, process_current()->name, num, r);
-
+    // if (r < 0) {
+    //   struct Process *my_process = my_thread->process;
+    //   cprintf("[%d %s] syscall(%d) -> %d\n",  my_process->pid, my_process->name, num, r);
+    // }
+      
     return r;
   }
 
   cprintf("Unknown system call %d\n", num);
+
   return -ENOSYS;
 }
 
@@ -118,44 +121,37 @@ sys_dispatch(void)
  */
 
 static int
-sys_arg_int(int n, int *ip)
+sys_arg_int(struct Thread *my_thread, int n, int *ip)
 {
-  *ip = sys_arch_get_arg(n);
+  *ip = sys_arch_get_arg(my_thread, n);
   return 0;
 }
 
 static int
-sys_arg_uint(int n, size_t *ip)
+sys_arg_uint(struct Thread *my_thread, int n, size_t *ip)
 {
-  *ip = sys_arch_get_arg(n);
+  *ip = sys_arch_get_arg(my_thread, n);
   return 0;
 }
 
 static int
-sys_arg_short(int n, short *ip)
+sys_arg_short(struct Thread *my_thread, int n, short *ip)
 {
-  *ip = (short) sys_arch_get_arg(n);
+  *ip = (short) sys_arch_get_arg(my_thread, n);
   return 0;
 }
 
 static int
-sys_arg_ushort(int n, unsigned short *ip)
+sys_arg_ushort(struct Thread *my_thread, int n, unsigned short *ip)
 {
-  *ip = (unsigned short) sys_arch_get_arg(n);
+  *ip = (unsigned short) sys_arch_get_arg(my_thread, n);
   return 0;
 }
 
-// static int
-// sys_arg_long(int n, long *ip)
-// {
-//   *ip = (long) sys_arch_get_arg(n);
-//   return 0;
-// }
-
 static int
-sys_arg_ulong(int n, unsigned long *ip)
+sys_arg_ulong(struct Thread *my_thread, int n, unsigned long *ip)
 {
-  *ip = (unsigned long) sys_arch_get_arg(n);
+  *ip = (unsigned long) sys_arch_get_arg(my_thread, n);
   return 0;
 }
 
@@ -172,9 +168,9 @@ sys_arg_ulong(int n, unsigned long *ip)
  * @retval -EFAULT if the arguments doesn't point to a valid memory region.
  */
 static int32_t
-sys_arg_va(int n, uintptr_t *pp, int can_be_null)
+sys_arg_va(struct Thread *my_thread, int n, uintptr_t *pp, int can_be_null)
 { 
-  uintptr_t ptr = sys_arch_get_arg(n);
+  uintptr_t ptr = sys_arch_get_arg(my_thread, n);
   // int r;
 
   if (!ptr) {
@@ -191,9 +187,9 @@ sys_arg_va(int n, uintptr_t *pp, int can_be_null)
 }
 
 static int32_t
-sys_arg_buf(int n, void **store, size_t len)
+sys_arg_buf(struct Thread *my_thread, int n, void **store, size_t len)
 { 
-  uintptr_t va = sys_arch_get_arg(n);
+  uintptr_t va = sys_arch_get_arg(my_thread, n);
   void *p;
   int r;
 
@@ -205,7 +201,7 @@ sys_arg_buf(int n, void **store, size_t len)
   if ((p = k_malloc(len)) == NULL)
     return -ENOMEM;
 
-  if ((r = vm_space_copy_in(process_current()->vm, p, va, len)) < 0) {
+  if ((r = vm_space_copy_in(my_thread->process->vm, p, va, len)) < 0) {
     k_free(p);
     return r;
   }
@@ -220,16 +216,16 @@ sys_arg_buf(int n, void **store, size_t len)
 // terminated. If strp is not null, allocate a temporary buffer to copy the
 // string into. Tha caller must deallocate this buffer by calling k_free().
 static int32_t
-sys_arg_str(int n, size_t max, char **strp)
+sys_arg_str(struct Thread *my_thread, int n, size_t max, char **strp)
 {
-  uintptr_t va = sys_arch_get_arg(n);
+  uintptr_t va = sys_arch_get_arg(my_thread, n);
   char *s;
   int r;
 
   if ((s = k_malloc(max)) == NULL)
     return -ENOMEM;
 
-  if ((r = vm_space_copy_in_string(process_current()->vm, s, va, max)) < 0) {
+  if ((r = vm_space_copy_in_string(my_thread->process->vm, s, va, max)) < 0) {
     k_free(s);
     return r;
   }
@@ -240,9 +236,9 @@ sys_arg_str(int n, size_t max, char **strp)
 }
 
 static int
-sys_copy_out(const void *src, uintptr_t va, size_t n)
+sys_copy_out(struct Thread *my_thread, const void *src, uintptr_t va, size_t n)
 {
-  return vm_space_copy_out(process_current()->vm, src, va, n);
+  return vm_space_copy_out(my_thread->process->vm, src, va, n);
 }
 
 /*
@@ -251,29 +247,29 @@ sys_copy_out(const void *src, uintptr_t va, size_t n)
  * ----------------------------------------------------------------------------
  */
 
-int32_t
-sys_fork(void)
+sys_ret_t
+sys_fork(struct Thread *my_thread)
 {
   int r, shared;
 
-  if ((r = sys_arg_int(0, &shared)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &shared)) < 0)
     return r;
   
   return process_copy(0);
 }
 
-int32_t
-sys_exec(void)
+sys_ret_t
+sys_exec(struct Thread *my_thread)
 {
   char *path;
   uintptr_t argv, envp;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path)) < 0)
     goto out1;
-  if ((r = sys_arg_va(1, &argv, 0)) < 0)
+  if ((r = sys_arg_va(my_thread, 1, &argv, 0)) < 0)
     goto out2;
-  if ((r = sys_arg_va(2, &envp, 0)) < 0)
+  if ((r = sys_arg_va(my_thread, 2, &envp, 0)) < 0)
     goto out2;
 
   //cprintf("Running %s\n", path);
@@ -286,44 +282,44 @@ out1:
   return r;
 }
 
-int32_t
-sys_getpgid(void)
+sys_ret_t
+sys_getpgid(struct Thread *my_thread)
 {
   pid_t pid;
   int r;
   
-  if ((r = sys_arg_int(0, &pid)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &pid)) < 0)
     return r;
 
   return process_get_gid(pid);
 }
 
-int32_t
-sys_setpgid(void)
+sys_ret_t
+sys_setpgid(struct Thread *my_thread)
 {
   pid_t pid, pgid;
   int r;
   
-  if ((r = sys_arg_int(0, &pid)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &pid)) < 0)
     return r;
-  if ((r = sys_arg_int(1, &pgid)) < 0)
+  if ((r = sys_arg_int(my_thread, 1, &pgid)) < 0)
     return r;
 
   return process_set_gid(pid, pgid);
 }
 
-int32_t
-sys_wait(void)
+sys_ret_t
+sys_wait(struct Thread *my_thread)
 {
   pid_t pid;
   uintptr_t stat_va;
   int r, stat, options;
   
-  if ((r = sys_arg_int(0, &pid)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &pid)) < 0)
     return r;
-  if ((r = sys_arg_va(1, &stat_va, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 1, &stat_va, 1)) < 0)
     return r;
-  if ((r = sys_arg_int(2, &options)) < 0)
+  if ((r = sys_arg_int(my_thread, 2, &options)) < 0)
     return r;
 
   if ((r = process_wait(pid, &stat, options)) < 0)
@@ -336,18 +332,18 @@ sys_wait(void)
 
   pid = r;
 
-  if ((r = sys_copy_out(&stat, stat_va, sizeof stat)) < 0)
+  if ((r = sys_copy_out(my_thread, &stat, stat_va, sizeof stat)) < 0)
     return r;
 
   return pid;
 }
 
-int32_t
-sys_exit(void)
+sys_ret_t
+sys_exit(struct Thread *my_thread)
 {
   int status, r;
   
-  if ((r = sys_arg_int(0, &status)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &status)) < 0)
     return r;
 
   process_destroy((status & 0xFF) << 8);
@@ -355,55 +351,55 @@ sys_exit(void)
   return 0;
 }
 
-int32_t
-sys_getpid(void)
+sys_ret_t
+sys_getpid(struct Thread *my_thread)
 {
-  return process_current()->pid;
+  return my_thread->process->pid;
 }
 
-int32_t
-sys_getuid(void)
+sys_ret_t
+sys_getuid(struct Thread *my_thread)
 {
-  return process_current()->ruid;
+  return my_thread->process->ruid;
 }
 
-int32_t
-sys_geteuid(void)
+sys_ret_t
+sys_geteuid(struct Thread *my_thread)
 {
-  return process_current()->euid;
+  return my_thread->process->euid;
 }
 
-int32_t
-sys_getgid(void)
+sys_ret_t
+sys_getgid(struct Thread *my_thread)
 {
-  return process_current()->rgid;
+  return my_thread->process->rgid;
 }
 
-int32_t
-sys_getegid(void)
+sys_ret_t
+sys_getegid(struct Thread *my_thread)
 {
-  return process_current()->egid;
+  return my_thread->process->egid;
 }
 
-int32_t
-sys_getppid(void)
+sys_ret_t
+sys_getppid(struct Thread *my_thread)
 {
   // TODO: lock!
 
-  struct Process *current = process_current(),
+  struct Process *current = my_thread->process,
                  *parent  = current->parent;
 
   return parent ? parent->pid : current->pid;
 }
 
-int32_t
-sys_umask(void)
+sys_ret_t
+sys_umask(struct Thread *my_thread)
 {
-  struct Process *proc = process_current();
+  struct Process *proc = my_thread->process;
   mode_t cmask;
   int r;
 
-  if ((r = sys_arg_ulong(0, &cmask)) < 0)
+  if ((r = sys_arg_ulong(my_thread, 0, &cmask)) < 0)
     return r;
 
   r = proc->cmask & (S_IRWXU | S_IRWXG | S_IRWXO);
@@ -412,37 +408,37 @@ sys_umask(void)
   return r;
 }
 
-int32_t
-sys_times(void)
+sys_ret_t
+sys_times(struct Thread *my_thread)
 {
   uintptr_t times_va;
   struct tms times;
   int r;
 
-  if ((r = sys_arg_va(0, &times_va, 0)) < 0)
+  if ((r = sys_arg_va(my_thread, 0, &times_va, 0)) < 0)
     return r;
 
-  process_get_times(process_current(), &times);
+  process_get_times(my_thread->process, &times);
 
-  return sys_copy_out(&times, times_va, sizeof times);
+  return sys_copy_out(my_thread, &times, times_va, sizeof times);
 }
 
-int32_t
-sys_nanosleep(void)
+sys_ret_t
+sys_nanosleep(struct Thread *my_thread)
 {
   struct timespec *rqtp, rmt;
   uintptr_t rmt_va;
   int r;
 
-  if ((r = sys_arg_buf(0, (void **) &rqtp, sizeof *rqtp)) < 0)
+  if ((r = sys_arg_buf(my_thread, 0, (void **) &rqtp, sizeof *rqtp)) < 0)
     goto out1;
-  if ((r = sys_arg_va(1, &rmt_va, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 1, &rmt_va, 1)) < 0)
     goto out2;
 
   if ((r = time_nanosleep(rqtp, &rmt)) < 0)
     goto out2;
 
-  if (rmt_va && ((r = sys_copy_out(&rmt, rmt_va, sizeof rmt)) < 0))
+  if (rmt_va && ((r = sys_copy_out(my_thread, &rmt, rmt_va, sizeof rmt)) < 0))
     goto out2;
 
 out2:
@@ -458,15 +454,15 @@ out1:
  * ----------------------------------------------------------------------------
  */
 
-int32_t
-sys_mount(void)
+sys_ret_t
+sys_mount(struct Thread *my_thread)
 {
   char *type, *path;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &type)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &type)) < 0)
     goto out1;
-  if ((r = sys_arg_str(1, PATH_MAX, &path)) < 0)
+  if ((r = sys_arg_str(my_thread, 1, PATH_MAX, &path)) < 0)
     goto out2;
 
   r = fs_mount(type, path);
@@ -478,13 +474,13 @@ out1:
   return r;
 }
 
-int32_t
-sys_chdir(void)
+sys_ret_t
+sys_chdir(struct Thread *my_thread)
 {
   char *path;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path)) < 0)
     return r;
 
   r = fs_chdir(path);
@@ -493,19 +489,19 @@ sys_chdir(void)
   return r;
 }
 
-int32_t
-sys_chmod(void)
+sys_ret_t
+sys_chmod(struct Thread *my_thread)
 {
   char *path;
   mode_t mode;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path)) < 0) {
-    //cprintf("%s\n", process_current()->name);
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path)) < 0) {
+    //cprintf("%s\n", my_thread->process->name);
     goto out1;
   }
 
-  if ((r = sys_arg_ulong(1, &mode)) < 0)
+  if ((r = sys_arg_ulong(my_thread, 1, &mode)) < 0)
     goto out2;
 
   r = fs_chmod(path, mode);
@@ -516,19 +512,19 @@ out1:
   return r;
 }
 
-int32_t
-sys_open(void)
+sys_ret_t
+sys_open(struct Thread *my_thread)
 {
   struct Connection *file;
   char *path;
   int oflag, r;
   mode_t mode;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path)) < 0)
     goto out1;
-  if ((r = sys_arg_int(1, &oflag)) < 0)
+  if ((r = sys_arg_int(my_thread, 1, &oflag)) < 0)
     goto out2;
-  if ((r = sys_arg_ulong(2, &mode)) < 0)
+  if ((r = sys_arg_ulong(my_thread, 2, &mode)) < 0)
     goto out2;
 
   //cprintf("open %s\n", path);
@@ -538,7 +534,7 @@ sys_open(void)
     goto out2;
   }
 
-  r = fd_alloc(process_current(), file, 0);
+  r = fd_alloc(my_thread->process, file, 0);
 
   //cprintf("[k] opened %s -> %d\n", path, r);
 
@@ -549,15 +545,15 @@ out1:
   return r;
 }
 
-int32_t
-sys_link(void)
+sys_ret_t
+sys_link(struct Thread *my_thread)
 {
   char *path1, *path2;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path1)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path1)) < 0)
     goto out1;
-  if ((r = sys_arg_str(1, PATH_MAX, &path2)) < 0)
+  if ((r = sys_arg_str(my_thread, 1, PATH_MAX, &path2)) < 0)
     goto out2;
 
   r = fs_link(path1, path2);
@@ -569,15 +565,15 @@ out1:
   return r;
 }
 
-int32_t
-sys_rename(void)
+sys_ret_t
+sys_rename(struct Thread *my_thread)
 {
   char *path1, *path2;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path1)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path1)) < 0)
     goto out1;
-  if ((r = sys_arg_str(1, PATH_MAX, &path2)) < 0)
+  if ((r = sys_arg_str(my_thread, 1, PATH_MAX, &path2)) < 0)
     goto out2;
 
   r = fs_rename(path1, path2);
@@ -589,19 +585,19 @@ out1:
   return r;
 }
 
-int32_t
-sys_mknod(void)
+sys_ret_t
+sys_mknod(struct Thread *my_thread)
 {
   char *path;
   mode_t mode;
   dev_t dev;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path)) < 0)
     goto out1;
-  if ((r = sys_arg_ulong(1, &mode)) < 0)
+  if ((r = sys_arg_ulong(my_thread, 1, &mode)) < 0)
     goto out2;
-  if ((r = sys_arg_short(2, &dev)) < 0)
+  if ((r = sys_arg_short(my_thread, 2, &dev)) < 0)
     goto out2;
   
   r = fs_create(path, mode, dev, NULL);
@@ -612,13 +608,13 @@ out1:
   return r;
 }
 
-int32_t
-sys_unlink(void)
+sys_ret_t
+sys_unlink(struct Thread *my_thread)
 {
   char *path;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path)) < 0)
     return r;
 
   //cprintf("unlink %s\n", path);
@@ -629,13 +625,13 @@ sys_unlink(void)
   return r;
 }
 
-int32_t
-sys_rmdir(void)
+sys_ret_t
+sys_rmdir(struct Thread *my_thread)
 {
   char *path;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path)) < 0)
     return r;
 
   r = fs_rmdir(path);
@@ -644,19 +640,19 @@ sys_rmdir(void)
   return r;
 }
 
-int32_t
-sys_readlink(void)
+sys_ret_t
+sys_readlink(struct Thread *my_thread)
 {
   size_t buf_size;
   uintptr_t buf_va;
   int r;
   char *path, *buf;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path)) < 0)
     goto out1;
-  if ((r = sys_arg_uint(2, &buf_size)) < 0)
+  if ((r = sys_arg_uint(my_thread, 2, &buf_size)) < 0)
     goto out2;
-  if ((r = sys_arg_va(1, &buf_va, 0)) < 0)
+  if ((r = sys_arg_va(my_thread, 1, &buf_va, 0)) < 0)
     goto out2;
 
   if ((buf = (char *) k_malloc(NAME_MAX+1)) == NULL) {
@@ -669,7 +665,7 @@ sys_readlink(void)
 
   buf_size = MIN(buf_size, (size_t) r);
 
-  if ((r = sys_copy_out(buf, buf_va, buf_size)) < 0)
+  if ((r = sys_copy_out(my_thread, buf, buf_va, buf_size)) < 0)
     goto out3;
 
   r = buf_size;
@@ -682,15 +678,15 @@ out1:
   return r;
 }
 
-int32_t
-sys_access(void)
+sys_ret_t
+sys_access(struct Thread *my_thread)
 {
   char *path;
   int r, amode;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path)) < 0)
     goto out1;
-  if ((r = sys_arg_int(1, &amode)) < 0)
+  if ((r = sys_arg_int(my_thread, 1, &amode)) < 0)
     goto out2;
 
   r = fs_access(path, amode);
@@ -707,16 +703,16 @@ out1:
  * ----------------------------------------------------------------------------
  */
 
-int32_t
-sys_fchdir(void)
+sys_ret_t
+sys_fchdir(struct Thread *my_thread)
 {
   struct Connection *file;
   int r, fd;
 
-  if ((r = sys_arg_int(0, &fd)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &fd)) < 0)
     return r;
 
-  if ((file = fd_lookup(process_current(), fd)) == NULL)
+  if ((file = fd_lookup(my_thread->process, fd)) == NULL)
     return -EBADF;
 
   r = connection_chdir(file);
@@ -726,45 +722,45 @@ sys_fchdir(void)
   return r;
 }
 
-int32_t
-sys_close(void)
+sys_ret_t
+sys_close(struct Thread *my_thread)
 {
   int r, fd;
 
-  if ((r = sys_arg_int(0, &fd)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &fd)) < 0)
     return r;
 
-  r = fd_close(process_current(), fd);
+  r = fd_close(my_thread->process, fd);
 
   //cprintf("[k] close %d -> %d\n", fd, r);
 
   return r;
 }
 
-int32_t
-sys_fcntl(void)
+sys_ret_t
+sys_fcntl(struct Thread *my_thread)
 {
   struct Connection *file;
   int cmd, r, arg, fd;
 
-  if ((r = sys_arg_int(0, &fd)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &fd)) < 0)
     return r;
-  if ((r = sys_arg_int(1, &cmd)) < 0)
+  if ((r = sys_arg_int(my_thread, 1, &cmd)) < 0)
     return r;
-  if ((r = sys_arg_int(2, &arg)) < 0)
+  if ((r = sys_arg_int(my_thread, 2, &arg)) < 0)
     return r;
 
   // if (fd > 10) {
   //   k_irq_disable();
-  //   monitor(process_current()->task->tf);
+  //   monitor(my_thread->process->task->tf);
   // }
 
-  if ((file = fd_lookup(process_current(), fd)) == NULL)
+  if ((file = fd_lookup(my_thread->process, fd)) == NULL)
     return -EBADF;
 
   switch (cmd) {
   case F_DUPFD:
-    r = fd_alloc(process_current(), file, arg);
+    r = fd_alloc(my_thread->process, file, arg);
     break;
   case F_GETFL:
     r = connection_get_flags(file);
@@ -773,15 +769,15 @@ sys_fcntl(void)
     r = connection_set_flags(file, arg);
     break;
   case F_GETFD:
-    r = fd_get_flags(process_current(), fd);
+    r = fd_get_flags(my_thread->process, fd);
     break;
   case F_SETFD:
-    r = fd_set_flags(process_current(), fd, arg);
+    r = fd_set_flags(my_thread->process, fd, arg);
     break;
   case F_DUPFD_CLOEXEC:
-    r = fd_alloc(process_current(), file, arg);
+    r = fd_alloc(my_thread->process, file, arg);
     if (r >= 0)
-      fd_set_flags(process_current(), r, FD_CLOEXEC);
+      fd_set_flags(my_thread->process, r, FD_CLOEXEC);
     break;
 
   case F_GETOWN:
@@ -804,8 +800,8 @@ sys_fcntl(void)
   return r;
 }
 
-int32_t
-sys_select(void)
+sys_ret_t
+sys_select(struct Thread *my_thread)
 {
   int r, fd, nfds;
   fd_set *readfds, *writefds, *errorfds;
@@ -813,15 +809,15 @@ sys_select(void)
 
   //cprintf("sys_select()\n");
 
-  if ((r = sys_arg_int(0, &nfds)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &nfds)) < 0)
     goto out1;
-  if ((r = sys_arg_buf(1, (void *) &readfds, sizeof(*readfds))) < 0)
+  if ((r = sys_arg_buf(my_thread, 1, (void *) &readfds, sizeof(*readfds))) < 0)
     goto out1;
-  if ((r = sys_arg_buf(2, (void *) &writefds, sizeof(*writefds))) < 0)
+  if ((r = sys_arg_buf(my_thread, 2, (void *) &writefds, sizeof(*writefds))) < 0)
     goto out2;
-  if ((r = sys_arg_buf(3, (void *) &errorfds, sizeof(*errorfds))) < 0)
+  if ((r = sys_arg_buf(my_thread, 3, (void *) &errorfds, sizeof(*errorfds))) < 0)
     goto out3;
-  if ((r = sys_arg_buf(4, (void *) &timeout, sizeof(*timeout))) < 0)
+  if ((r = sys_arg_buf(my_thread, 4, (void *) &timeout, sizeof(*timeout))) < 0)
     goto out4;
 
   r = 0;
@@ -836,7 +832,7 @@ sys_select(void)
     if ((readfds == NULL) || !FD_ISSET(fd, readfds))
       continue;
 
-    if ((file = fd_lookup(process_current(), fd)) == NULL) {
+    if ((file = fd_lookup(my_thread->process, fd)) == NULL) {
       r = -EBADF;
       break;
     }
@@ -865,8 +861,8 @@ out1:
  * ----------------------------------------------------------------------------
  */
 
-int32_t
-sys_socket(void)
+sys_ret_t
+sys_socket(struct Thread *my_thread)
 {
   int r;
   int domain;
@@ -874,38 +870,38 @@ sys_socket(void)
   int protocol;
   struct Connection *file;
 
-  if ((r = sys_arg_int(0, &domain)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &domain)) < 0)
     return r;
-  if ((r = sys_arg_int(1, &type)) < 0)
+  if ((r = sys_arg_int(my_thread, 1, &type)) < 0)
     return r;
-  if ((r = sys_arg_int(2, &protocol)) < 0)
+  if ((r = sys_arg_int(my_thread, 2, &protocol)) < 0)
     return r;
 
   if ((r = net_socket(domain, type, protocol, &file)) != 0)
     return r;
 
-  r = fd_alloc(process_current(), file, 0);
+  r = fd_alloc(my_thread->process, file, 0);
 
   connection_unref(file);
   return r;
 }
 
-int32_t
-sys_bind(void)
+sys_ret_t
+sys_bind(struct Thread *my_thread)
 {
   struct Connection *file;
   struct sockaddr *address;
   socklen_t address_len;
   int r, fd;
 
-  if ((r = sys_arg_int(0, &fd)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &fd)) < 0)
     return r;
-  if ((r = sys_arg_va(1, (uintptr_t *) &address, 0)) < 0)
+  if ((r = sys_arg_va(my_thread, 1, (uintptr_t *) &address, 0)) < 0)
     return r;
-  if ((r = sys_arg_ulong(2, &address_len)) < 0)
+  if ((r = sys_arg_ulong(my_thread, 2, &address_len)) < 0)
     return r;
   
-  if ((file = fd_lookup(process_current(), fd)) == NULL)
+  if ((file = fd_lookup(my_thread->process, fd)) == NULL)
     return -EBADF;
 
   r = net_bind(file, address, address_len);
@@ -915,26 +911,26 @@ sys_bind(void)
   return r;
 }
 
-int32_t
-sys_connect(void)
+sys_ret_t
+sys_connect(struct Thread *my_thread)
 {
   struct Connection *file;
   struct sockaddr *address;
   socklen_t address_len;
   int r, fd;
 
-  if ((r = sys_arg_int(0, &fd)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &fd)) < 0)
     goto out1;
-  if ((r = sys_arg_buf(1, (void *) &address, sizeof(*address))) < 0)
+  if ((r = sys_arg_buf(my_thread, 1, (void *) &address, sizeof(*address))) < 0)
     goto out1;
   if (address == NULL) {
     r = -EFAULT;
     goto out1;
   }
-  if ((r = sys_arg_ulong(2, &address_len)) < 0)
+  if ((r = sys_arg_ulong(my_thread, 2, &address_len)) < 0)
     goto out2;
 
-  if ((file = fd_lookup(process_current(), fd)) == NULL) {
+  if ((file = fd_lookup(my_thread->process, fd)) == NULL) {
     r = -EBADF;
     goto out2;
   }
@@ -950,18 +946,18 @@ out1:
   return r;
 }
 
-int32_t
-sys_listen(void)
+sys_ret_t
+sys_listen(struct Thread *my_thread)
 {
   struct Connection *file;
   int backlog, r, fd;
 
-  if ((r = sys_arg_int(0, &fd)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &fd)) < 0)
     return r;
-  if ((r = sys_arg_int(1, &backlog)) < 0)
+  if ((r = sys_arg_int(my_thread, 1, &backlog)) < 0)
     return r;
 
-  if ((file = fd_lookup(process_current(), fd)) == NULL)
+  if ((file = fd_lookup(my_thread->process, fd)) == NULL)
     return -EBADF;
 
   r = net_listen(file, backlog);
@@ -971,8 +967,8 @@ sys_listen(void)
   return r;
 }
 
-int32_t
-sys_accept(void)
+sys_ret_t
+sys_accept(struct Thread *my_thread)
 {
   struct Connection *sockf, *connf;
   uintptr_t address_va, address_len_va;
@@ -980,14 +976,14 @@ sys_accept(void)
   socklen_t address_len;
   int r, fd, conn_fd;
 
-  if ((r = sys_arg_int(0, &fd)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &fd)) < 0)
     goto out1;
-  if ((r = sys_arg_va(1, &address_va, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 1, &address_va, 1)) < 0)
     goto out1;
-  if ((r = sys_arg_va(2, &address_len_va, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 2, &address_len_va, 1)) < 0)
     goto out1;
 
-  if ((sockf = fd_lookup(process_current(), fd)) == NULL) {
+  if ((sockf = fd_lookup(my_thread->process, fd)) == NULL) {
     r = -EBADF;
     goto out1;
   }
@@ -995,13 +991,13 @@ sys_accept(void)
   if ((conn_fd = r = net_accept(sockf, &address, &address_len, &connf)) < 0)
     goto out2;
 
-  if ((r = fd_alloc(process_current(), connf, 0)) < 0)
+  if ((r = fd_alloc(my_thread->process, connf, 0)) < 0)
     goto out3;
 
-  if (address_va && (r = sys_copy_out(&address, address_va,
+  if (address_va && (r = sys_copy_out(my_thread, &address, address_va,
                                       sizeof(address))) < 0)
     goto out3;
-  if (address_len_va && (r = sys_copy_out(&address_len, address_len_va,
+  if (address_len_va && (r = sys_copy_out(my_thread, &address_len, address_len_va,
                                           sizeof(address_len))) < 0)
     goto out3;
 
@@ -1015,8 +1011,8 @@ out1:
   return r;
 }
 
-int32_t
-sys_recvfrom(void)
+sys_ret_t
+sys_recvfrom(struct Thread *my_thread)
 {
   struct Connection *file;
   uintptr_t buffer_va;
@@ -1028,20 +1024,20 @@ sys_recvfrom(void)
   int r, fd;
   ssize_t nread;
 
-  if ((r = sys_arg_int(0, &fd)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &fd)) < 0)
     return r;
-  if ((r = sys_arg_uint(2, &length)) < 0)
+  if ((r = sys_arg_uint(my_thread, 2, &length)) < 0)
     return r;
-  if ((r = sys_arg_va(1, &buffer_va, 0)) < 0)
+  if ((r = sys_arg_va(my_thread, 1, &buffer_va, 0)) < 0)
     return r;
-  if ((r = sys_arg_int(3, &flags)) < 0)
+  if ((r = sys_arg_int(my_thread, 3, &flags)) < 0)
     return r;
-  if ((r = sys_arg_va(4, &address_va, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 4, &address_va, 1)) < 0)
     return r;
-  if ((r = sys_arg_va(5, &address_len_va, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 5, &address_len_va, 1)) < 0)
     return r;
 
-  if ((file = fd_lookup(process_current(), fd)) == NULL)
+  if ((file = fd_lookup(my_thread->process, fd)) == NULL)
     return -EBADF;
 
   if ((nread = r = net_recvfrom(file, buffer_va, length, flags, &address, &address_len)) < 0)
@@ -1049,18 +1045,18 @@ sys_recvfrom(void)
 
   connection_unref(file);
 
-  if (address_va && (r = sys_copy_out(&address, address_va,
+  if (address_va && (r = sys_copy_out(my_thread, &address, address_va,
                                       sizeof(address))) < 0)
     return r;
-  if (address_len_va && (r = sys_copy_out(&address_len, address_len_va,
+  if (address_len_va && (r = sys_copy_out(my_thread, &address_len, address_len_va,
                                           sizeof(address_len))) < 0)
     return r;
 
   return nread;
 }
 
-int32_t
-sys_sendto(void)
+sys_ret_t
+sys_sendto(struct Thread *my_thread)
 {
   struct Connection *file;
   uintptr_t message_va;
@@ -1070,20 +1066,20 @@ sys_sendto(void)
   socklen_t dest_len;
   int r, fd;
 
-  if ((r = sys_arg_int(0, &fd)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &fd)) < 0)
     goto out1;
-  if ((r = sys_arg_uint(2, &length)) < 0)
+  if ((r = sys_arg_uint(my_thread, 2, &length)) < 0)
     goto out1;
-  if ((r = sys_arg_va(1, &message_va, 0)) < 0)
+  if ((r = sys_arg_va(my_thread, 1, &message_va, 0)) < 0)
     goto out1;
-  if ((r = sys_arg_int(3, &flags)) < 0)
+  if ((r = sys_arg_int(my_thread, 3, &flags)) < 0)
     goto out1;
-  if ((r = sys_arg_ulong(5, &dest_len)) < 0)
+  if ((r = sys_arg_ulong(my_thread, 5, &dest_len)) < 0)
     goto out2;
-  if ((r = sys_arg_buf(4, (void **) &dest_addr, dest_len)) < 0)
+  if ((r = sys_arg_buf(my_thread, 4, (void **) &dest_addr, dest_len)) < 0)
     goto out1;
 
-  if ((file = fd_lookup(process_current(), fd)) == NULL) {
+  if ((file = fd_lookup(my_thread->process, fd)) == NULL) {
     r = -EBADF;
     goto out2;
   }
@@ -1099,8 +1095,8 @@ out1:
   return r;
 }
 
-int32_t
-sys_setsockopt(void)
+sys_ret_t
+sys_setsockopt(struct Thread *my_thread)
 {
   struct Connection *file;
   int level;
@@ -1109,18 +1105,18 @@ sys_setsockopt(void)
   socklen_t option_len;
   int r, fd;
 
-  if ((r = sys_arg_int(0, &fd)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &fd)) < 0)
     goto out1;
-  if ((r = sys_arg_int(1, &level)) < 0)
+  if ((r = sys_arg_int(my_thread, 1, &level)) < 0)
     goto out1;
-  if ((r = sys_arg_int(2, &option_name)) < 0)
+  if ((r = sys_arg_int(my_thread, 2, &option_name)) < 0)
     goto out1;
-  if ((r = sys_arg_ulong(4, &option_len)) < 0)
+  if ((r = sys_arg_ulong(my_thread, 4, &option_len)) < 0)
     goto out1;
-  if ((r = sys_arg_buf(3, (void **) &option_value, option_len)) < 0)
+  if ((r = sys_arg_buf(my_thread, 3, (void **) &option_value, option_len)) < 0)
     goto out1;
 
-  if ((file = fd_lookup(process_current(), fd)) == NULL) {
+  if ((file = fd_lookup(my_thread->process, fd)) == NULL) {
     r = -EBADF;
     goto out2;
   }
@@ -1136,23 +1132,23 @@ out1:
   return r;
 }
 
-int32_t
-sys_gethostbyname(void)
+sys_ret_t
+sys_gethostbyname(struct Thread *my_thread)
 {
   char *name;
   ip_addr_t addr;
   uintptr_t addr_va;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &name)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &name)) < 0)
     goto out1;
-  if ((r = sys_arg_va(1, &addr_va, 0)) < 0)
+  if ((r = sys_arg_va(my_thread, 1, &addr_va, 0)) < 0)
     goto out2;
 
   if ((r = net_gethostbyname(name, &addr)) < 0)
     goto out2;
 
-  r = sys_copy_out(&addr, addr_va, sizeof addr);
+  r = sys_copy_out(my_thread, &addr, addr_va, sizeof addr);
 
 out2:
   k_free(name);
@@ -1166,8 +1162,8 @@ out1:
  * ----------------------------------------------------------------------------
  */
 
-int32_t
-sys_sigaction(void)
+sys_ret_t
+sys_sigaction(struct Thread *my_thread)
 {
   int sig;
   uintptr_t stub;
@@ -1175,20 +1171,20 @@ sys_sigaction(void)
   uintptr_t oact_va;
   int r;
 
-  if ((r = sys_arg_int(0, &sig)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &sig)) < 0)
     goto out1;
-  if ((r = sys_arg_va(1, &stub, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 1, &stub, 1)) < 0)
     goto out1;
-  if ((r = sys_arg_buf(2, (void *) &act, sizeof *act)) < 0)
+  if ((r = sys_arg_buf(my_thread, 2, (void *) &act, sizeof *act)) < 0)
     goto out1;
-  if ((r = sys_arg_va(3, &oact_va, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 3, &oact_va, 1)) < 0)
     goto out2;
 
   if ((r = signal_action_change(sig, stub, act, &oact)) < 0)
     goto out2;
 
   if (oact_va)
-    r = sys_copy_out(&oact, oact_va, sizeof oact);
+    r = sys_copy_out(my_thread, &oact, oact_va, sizeof oact);
 
 out2:
   if (act != NULL)
@@ -1197,49 +1193,49 @@ out1:
   return r;
 }
 
-int32_t
-sys_sigreturn(void)
+sys_ret_t
+sys_sigreturn(struct Thread *my_thread)
 {
   return signal_return();
 }
 
-int32_t
-sys_sigpending(void)
+sys_ret_t
+sys_sigpending(struct Thread *my_thread)
 {
   uintptr_t set_va;
   sigset_t set;
   int r;
 
-  if ((r = sys_arg_va(0, &set_va, 0)) < 0)
+  if ((r = sys_arg_va(my_thread, 0, &set_va, 0)) < 0)
     return r;
 
   if ((r = signal_pending(&set)) < 0)
     return r;
 
-  if (set_va && ((r = sys_copy_out(&set, set_va, sizeof set)) < 0))
+  if (set_va && ((r = sys_copy_out(my_thread, &set, set_va, sizeof set)) < 0))
     return r;
   
   return 0;
 }
 
-int32_t
-sys_sigprocmask(void)
+sys_ret_t
+sys_sigprocmask(struct Thread *my_thread)
 {
   sigset_t *set, oset;
   uintptr_t oset_va;
   int how, r;
 
-  if ((r = sys_arg_int(0, &how)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &how)) < 0)
     goto out1;
-  if ((r = sys_arg_buf(1, (void **) &set, sizeof *set)) < 0)
+  if ((r = sys_arg_buf(my_thread, 1, (void **) &set, sizeof *set)) < 0)
     goto out1;
-  if ((r = sys_arg_va(2, &oset_va, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 2, &oset_va, 1)) < 0)
     goto out2;
 
   if ((r = signal_mask_change(how, set, &oset)) < 0)
     goto out2;
 
-  if ((oset_va && ((r = sys_copy_out(&oset, oset_va, sizeof oset)) < 0)))
+  if ((oset_va && ((r = sys_copy_out(my_thread, &oset, oset_va, sizeof oset)) < 0)))
     goto out2;
 
   r = 0;
@@ -1251,13 +1247,13 @@ out1:
   return r;
 }
 
-int32_t
-sys_sigsuspend(void)
+sys_ret_t
+sys_sigsuspend(struct Thread *my_thread)
 {
   sigset_t *mask;
   int r;
 
-  if ((r = sys_arg_buf(0, (void **) &mask, sizeof *mask)) < 0)
+  if ((r = sys_arg_buf(my_thread, 0, (void **) &mask, sizeof *mask)) < 0)
     return r;
   if (mask == NULL)
     return -EFAULT;
@@ -1269,15 +1265,15 @@ sys_sigsuspend(void)
   return r;
 }
 
-int32_t
-sys_kill(void)
+sys_ret_t
+sys_kill(struct Thread *my_thread)
 {
   pid_t pid;
   int sig, r;
 
-  if ((r = sys_arg_int(0, &pid)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &pid)) < 0)
     return r;
-  if ((r = sys_arg_int(1, &sig)) < 0)
+  if ((r = sys_arg_int(my_thread, 1, &sig)) < 0)
     return r;
 
   return signal_generate(pid, sig, 0);
@@ -1289,89 +1285,89 @@ sys_kill(void)
  * ----------------------------------------------------------------------------
  */
 
-int32_t
-sys_clock_time(void)
+sys_ret_t
+sys_clock_time(struct Thread *my_thread)
 {
   clockid_t clock_id;
   uintptr_t prev_va;
   struct timespec timespec;
   int r;
   
-  if ((r = sys_arg_ulong(0, &clock_id)) < 0)
+  if ((r = sys_arg_ulong(my_thread, 0, &clock_id)) < 0)
     return r;
-  if ((r = sys_arg_va(1, &prev_va, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 1, &prev_va, 1)) < 0)
     return r;
 
   if ((r = time_get(clock_id, &timespec)) == 0)
-    r = sys_copy_out(&timespec, prev_va, sizeof(struct timespec));
+    r = sys_copy_out(my_thread, &timespec, prev_va, sizeof(struct timespec));
 
   return r;
 }
 
-int32_t
-sys_sbrk(void)
+sys_ret_t
+sys_sbrk(struct Thread *my_thread)
 {
   k_panic("deprecated!\n");
   return -ENOSYS;
 }
 
-int32_t
-sys_uname(void)
+sys_ret_t
+sys_uname(struct Thread *my_thread)
 {
   extern struct utsname utsname;  // defined in main.c
 
   uintptr_t va;
   int r;
 
-  if ((r = sys_arg_va(0, &va, 0)) < 0)
+  if ((r = sys_arg_va(my_thread, 0, &va, 0)) < 0)
     return r;
 
-  return sys_copy_out(&utsname, va, sizeof utsname);
+  return sys_copy_out(my_thread, &utsname, va, sizeof utsname);
 }
 
-int32_t
-sys_test(void)
+sys_ret_t
+sys_test(struct Thread *my_thread)
 {
   int i, r;
 
   for (i = 0; i < 6; i++) {
     int arg;
 
-    if ((r = sys_arg_int(i, &arg)) < 0)
+    if ((r = sys_arg_int(my_thread, i, &arg)) < 0)
       return r;
     cprintf("[%d]: %d\n", i, arg);
   }
   return 0;
 }
 
-int32_t
-sys_mmap(void)
+sys_ret_t
+sys_mmap(struct Thread *my_thread)
 {
   uintptr_t addr;
   size_t n;
   int prot;
   int r;
 
-  if ((r = sys_arg_uint(0, &addr)) < 0)
+  if ((r = sys_arg_uint(my_thread, 0, &addr)) < 0)
     return r;
-  if ((r = sys_arg_uint(1, &n)) < 0)
+  if ((r = sys_arg_uint(my_thread, 1, &n)) < 0)
     return r;
-  if ((r = sys_arg_int(2, &prot)) < 0)
+  if ((r = sys_arg_int(my_thread, 2, &prot)) < 0)
     return r;
 
-  return (int32_t) vm_space_map(process_current()->vm, addr, n, prot | VM_USER);
+  return (sys_ret_t) vm_space_map(my_thread->process->vm, addr, n, prot | VM_USER);
 }
 
-int32_t
-sys_pipe(void)
+sys_ret_t
+sys_pipe(struct Thread *my_thread)
 {
-  struct Process *my_process = process_current();
+  struct Process *my_process = my_thread->process;
   uintptr_t fd_va;
   struct Connection *read_file, *write_file;
   int fd[2];
   int r;
 
-  if ((r = sys_arg_va(0, &fd_va, 0)) < 0)
+  if ((r = sys_arg_va(my_thread, 0, &fd_va, 0)) < 0)
     goto out1;
 
   if ((r = pipe_open(&read_file, &write_file)) < 0)
@@ -1382,7 +1378,7 @@ sys_pipe(void)
   if ((fd[1] = r = fd_alloc(my_process, write_file, 0)) < 0)
     goto out2;
 
-  if ((r = sys_copy_out(fd, fd_va, sizeof fd)) < 0)
+  if ((r = sys_copy_out(my_thread, fd, fd_va, sizeof fd)) < 0)
     goto out2;
 
   r = 0;
@@ -1395,24 +1391,24 @@ out1:
 }
 
 
-int32_t
-sys_setitimer(void)
+sys_ret_t
+sys_setitimer(struct Thread *my_thread)
 {
   struct itimerval *value, ovalue;
   uintptr_t ovalue_va;
   int which, r;
 
-  if ((r = sys_arg_int(0, &which)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &which)) < 0)
     goto out1;
-  if ((r = sys_arg_buf(1, (void **) &value, sizeof *value)) < 0)
+  if ((r = sys_arg_buf(my_thread, 1, (void **) &value, sizeof *value)) < 0)
     goto out1;
-  if ((r = sys_arg_va(2, &ovalue_va, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 2, &ovalue_va, 1)) < 0)
     goto out2;
     
   if ((r = process_set_itimer(which, value, &ovalue)) < 0)
     goto out2;
 
-  if ((ovalue_va && ((r = sys_copy_out(&ovalue, ovalue_va, sizeof ovalue)) < 0)))
+  if ((ovalue_va && ((r = sys_copy_out(my_thread, &ovalue, ovalue_va, sizeof ovalue)) < 0)))
     goto out2;
 
   r = 0;
@@ -1424,20 +1420,20 @@ out1:
   return r;
 }
 
-int32_t
-sys_chown(void)
+sys_ret_t
+sys_chown(struct Thread *my_thread)
 {
   char *path;
   uid_t uid;
   gid_t gid;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path)) < 0)
     goto out1;
 
-  if ((r = sys_arg_ushort(1, &uid)) < 0)
+  if ((r = sys_arg_ushort(my_thread, 1, &uid)) < 0)
     goto out2;
-  if ((r = sys_arg_ushort(2, &gid)) < 0)
+  if ((r = sys_arg_ushort(my_thread, 2, &gid)) < 0)
     goto out2;
 
   r = fs_chown(path, uid, gid);
@@ -1449,14 +1445,14 @@ out1:
 }
 
 int32_t
-sys_symlink(void)
+sys_symlink(struct Thread *my_thread)
 {
   char *path1, *path2;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path1)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path1)) < 0)
     goto out1;
-  if ((r = sys_arg_str(1, PATH_MAX, &path2)) < 0)
+  if ((r = sys_arg_str(my_thread, 1, PATH_MAX, &path2)) < 0)
     goto out2;
 
   r = fs_symlink(path1, path2);
@@ -1469,22 +1465,22 @@ out1:
 }
 
 int32_t
-sys_utime(void)
+sys_utime(struct Thread *my_thread)
 {
   char *path;
   uintptr_t times_va;
   int r;
 
-  if ((r = sys_arg_str(0, PATH_MAX, &path)) < 0)
+  if ((r = sys_arg_str(my_thread, 0, PATH_MAX, &path)) < 0)
     goto out1;
 
-  if ((r = sys_arg_va(2, &times_va, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 2, &times_va, 1)) < 0)
     goto out2;
 
   if (times_va) {
     struct utimbuf *times;
 
-    if ((r = sys_arg_buf(1, (void **) &times, sizeof *times)) < 0)
+    if ((r = sys_arg_buf(my_thread, 1, (void **) &times, sizeof *times)) < 0)
       goto out2;
 
     r = fs_utime(path, times);
@@ -1501,25 +1497,25 @@ out1:
 }
 
 int32_t
-sys_ipc_send(void)
+sys_ipc_send(struct Thread *my_thread)
 {
   struct Connection *file;
   uintptr_t smsg, rmsg;
   size_t sbytes, rbytes;
   int r, fd;
 
-  if ((r = sys_arg_int(0, &fd)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &fd)) < 0)
     return r;
-  if ((r = sys_arg_va(1, &smsg, 1)) < 0)
+  if ((r = sys_arg_va(my_thread, 1, &smsg, 1)) < 0)
     return r;
-  if ((r = sys_arg_uint(2, &sbytes)) < 0)
+  if ((r = sys_arg_uint(my_thread, 2, &sbytes)) < 0)
     return r;
-   if ((r = sys_arg_va(3, &rmsg, 1)) < 0)
+   if ((r = sys_arg_va(my_thread, 3, &rmsg, 1)) < 0)
     return r;
-  if ((r = sys_arg_uint(4, &rbytes)) < 0)
+  if ((r = sys_arg_uint(my_thread, 4, &rbytes)) < 0)
     return r;
 
-  if ((file = fd_lookup(process_current(), fd)) == NULL)
+  if ((file = fd_lookup(my_thread->process, fd)) == NULL)
     return -EBADF;
 
   r = connection_send(file, (void *) smsg, sbytes, (void *) rmsg, rbytes);
@@ -1530,7 +1526,7 @@ sys_ipc_send(void)
 }
 
 int32_t
-sys_ipc_sendv(void)
+sys_ipc_sendv(struct Thread *my_thread)
 {
   struct Connection *file;
 
@@ -1539,28 +1535,28 @@ sys_ipc_sendv(void)
 
   int r, fd;
 
-  if ((r = sys_arg_int(0, &fd)) < 0)
+  if ((r = sys_arg_int(my_thread, 0, &fd)) < 0)
     goto out1;
-  if ((r = sys_arg_int(2, &send_iov_cnt)) < 0)
+  if ((r = sys_arg_int(my_thread, 2, &send_iov_cnt)) < 0)
     goto out1;
-  if ((r = sys_arg_int(4, &recv_iov_cnt)) < 0)
+  if ((r = sys_arg_int(my_thread, 4, &recv_iov_cnt)) < 0)
     goto out1;
 
   if (send_iov_cnt > 0) {
-    if ((r = sys_arg_buf(1, (void *) &send_iov, send_iov_cnt * sizeof(struct iovec))) < 0)
+    if ((r = sys_arg_buf(my_thread, 1, (void *) &send_iov, send_iov_cnt * sizeof(struct iovec))) < 0)
       goto out1;
   } else {
     send_iov = NULL;
   }
 
   if (recv_iov_cnt > 0) {
-    if ((r = sys_arg_buf(3, (void *) &recv_iov, recv_iov_cnt * sizeof(struct iovec))) < 0)
+    if ((r = sys_arg_buf(my_thread, 3, (void *) &recv_iov, recv_iov_cnt * sizeof(struct iovec))) < 0)
       goto out2;
   } else {
     recv_iov = NULL;
   }
 
-  if ((file = fd_lookup(process_current(), fd)) == NULL) {
+  if ((file = fd_lookup(my_thread->process, fd)) == NULL) {
     r = -EBADF;
     goto out3;
   }

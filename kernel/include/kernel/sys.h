@@ -6,68 +6,78 @@
 #endif
 
 #include <stdint.h>
+#include <arch/syscall.h>
 
-int     sys_arch_get_num(void);
-int32_t sys_arch_get_arg(int);
+struct Thread;
 
-int32_t sys_dispatch(void);
+typedef int32_t sys_ret_t;
 
-int32_t sys_exit(void);
-int32_t sys_getpid(void);
-int32_t sys_getppid(void);
-int32_t sys_clock_time(void);
-int32_t sys_fork(void);
-int32_t sys_wait(void);
-int32_t sys_exec(void);
-int32_t sys_open(void);
-int32_t sys_fcntl(void);
-int32_t sys_umask(void);
-int32_t sys_chdir(void);
-int32_t sys_fchdir(void);
-int32_t sys_link(void);
-int32_t sys_unlink(void);
-int32_t sys_rmdir(void);
-int32_t sys_close(void);
-int32_t sys_sbrk(void);
-int32_t sys_mknod(void);
-int32_t sys_uname(void);
-int32_t sys_chmod(void);
-int32_t sys_socket(void);
-int32_t sys_bind(void);
-int32_t sys_connect(void);
-int32_t sys_listen(void);
-int32_t sys_accept(void);
-int32_t sys_test(void);
-int32_t sys_sigaction(void);
-int32_t sys_sigreturn(void);
-int32_t sys_nanosleep(void);
-int32_t sys_recvfrom(void);
-int32_t sys_sendto(void);
-int32_t sys_setsockopt(void);
-int32_t sys_getuid(void);
-int32_t sys_geteuid(void);
-int32_t sys_getgid(void);
-int32_t sys_getegid(void);
-int32_t sys_getpgid(void);
-int32_t sys_setpgid(void);
-int32_t sys_access(void);
-int32_t sys_pipe(void);
-int32_t sys_mmap(void);
-int32_t sys_select(void);
-int32_t sys_sigpending(void);
-int32_t sys_sigprocmask(void);
-int32_t sys_sigsuspend(void);
-int32_t sys_kill(void);
-int32_t sys_readlink(void);
-int32_t sys_times(void);
-int32_t sys_mount(void);
-int32_t sys_gethostbyname(void);
-int32_t sys_setitimer(void);
-int32_t sys_rename(void);
-int32_t sys_chown(void);
-int32_t sys_utime(void);
-int32_t sys_symlink(void);
-int32_t sys_ipc_send(void);
-int32_t sys_ipc_sendv(void);
+#ifndef SYS_ARCH_GET_NUM_DEFINED 
+int     sys_arch_get_num(struct Thread *);
+#endif
+
+#ifndef SYS_ARCH_GET_ARG_DEFINED 
+int32_t sys_arch_get_arg(struct Thread *, int);
+#endif
+
+sys_ret_t sys_dispatch(struct Thread *);
+
+sys_ret_t sys_exit(struct Thread *);
+sys_ret_t sys_getpid(struct Thread *);
+sys_ret_t sys_getppid(struct Thread *);
+sys_ret_t sys_clock_time(struct Thread *);
+sys_ret_t sys_fork(struct Thread *);
+sys_ret_t sys_wait(struct Thread *);
+sys_ret_t sys_exec(struct Thread *);
+sys_ret_t sys_open(struct Thread *);
+sys_ret_t sys_fcntl(struct Thread *);
+sys_ret_t sys_umask(struct Thread *);
+sys_ret_t sys_chdir(struct Thread *);
+sys_ret_t sys_fchdir(struct Thread *);
+sys_ret_t sys_link(struct Thread *);
+sys_ret_t sys_unlink(struct Thread *);
+sys_ret_t sys_rmdir(struct Thread *);
+sys_ret_t sys_close(struct Thread *);
+sys_ret_t sys_sbrk(struct Thread *);
+sys_ret_t sys_mknod(struct Thread *);
+sys_ret_t sys_uname(struct Thread *);
+sys_ret_t sys_chmod(struct Thread *);
+sys_ret_t sys_socket(struct Thread *);
+sys_ret_t sys_bind(struct Thread *);
+sys_ret_t sys_connect(struct Thread *);
+sys_ret_t sys_listen(struct Thread *);
+sys_ret_t sys_accept(struct Thread *);
+sys_ret_t sys_test(struct Thread *);
+sys_ret_t sys_sigaction(struct Thread *);
+sys_ret_t sys_sigreturn(struct Thread *);
+sys_ret_t sys_nanosleep(struct Thread *);
+sys_ret_t sys_recvfrom(struct Thread *);
+sys_ret_t sys_sendto(struct Thread *);
+sys_ret_t sys_setsockopt(struct Thread *);
+sys_ret_t sys_getuid(struct Thread *);
+sys_ret_t sys_geteuid(struct Thread *);
+sys_ret_t sys_getgid(struct Thread *);
+sys_ret_t sys_getegid(struct Thread *);
+sys_ret_t sys_getpgid(struct Thread *);
+sys_ret_t sys_setpgid(struct Thread *);
+sys_ret_t sys_access(struct Thread *);
+sys_ret_t sys_pipe(struct Thread *);
+sys_ret_t sys_mmap(struct Thread *);
+sys_ret_t sys_select(struct Thread *);
+sys_ret_t sys_sigpending(struct Thread *);
+sys_ret_t sys_sigprocmask(struct Thread *);
+sys_ret_t sys_sigsuspend(struct Thread *);
+sys_ret_t sys_kill(struct Thread *);
+sys_ret_t sys_readlink(struct Thread *);
+sys_ret_t sys_times(struct Thread *);
+sys_ret_t sys_mount(struct Thread *);
+sys_ret_t sys_gethostbyname(struct Thread *);
+sys_ret_t sys_setitimer(struct Thread *);
+sys_ret_t sys_rename(struct Thread *);
+sys_ret_t sys_chown(struct Thread *);
+sys_ret_t sys_utime(struct Thread *);
+sys_ret_t sys_symlink(struct Thread *);
+sys_ret_t sys_ipc_send(struct Thread *);
+sys_ret_t sys_ipc_sendv(struct Thread *);
 
 #endif  // !__KERNEL_INCLUDE_KERNEL_SYSCALL_H__

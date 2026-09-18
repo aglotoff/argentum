@@ -3,28 +3,25 @@
 #include <kernel/vmspace.h>
 
 int
-sys_arch_get_num(void)
+sys_arch_get_num(struct Thread *my_thread)
 {
-  struct Thread *current = thread_current();
-  return current->tf->eax;
+  return my_thread->tf->eax;
 }
 
 int32_t
-sys_arch_get_arg(int n)
+sys_arch_get_arg(struct Thread *my_thread, int n)
 {
-  struct Thread *current = thread_current();
-  
   switch (n) {
   case 0:
-    return current->tf->edx;
+    return my_thread->tf->edx;
   case 1:
-    return current->tf->ecx;
+    return my_thread->tf->ecx;
   case 2:
-    return current->tf->ebx;
+    return my_thread->tf->ebx;
   case 3:
-    return current->tf->edi;
+    return my_thread->tf->edi;
   case 4:
-    return current->tf->esi;
+    return my_thread->tf->esi;
   case 5:
     k_panic("not implemented");
     // fall through

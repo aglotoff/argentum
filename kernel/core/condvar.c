@@ -118,14 +118,19 @@ k_condvar_timed_wait(struct KCondVar *cond,
 int
 k_condvar_notify_one(struct KCondVar *cond)
 {
+  struct KTask *task;
+  
   k_assert(cond != K_NULL);
   k_assert(cond->object_tag == K_CONDVAR_TAG);
 
   _k_sched_lock();
-  _k_sched_wakeup_one_locked(&cond->sleep_queue, 0);
-  _k_sched_unlock();
+  
+  task = _k_sched_wakeup_one_locked(&cond->sleep_queue, 0);
+  if (task != K_NULL) {
+    _k_sched_may_yield(task);
+  }
 
-  // TODO: check reschedule
+  _k_sched_unlock();
 
   return 0;
 }

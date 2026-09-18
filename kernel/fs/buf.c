@@ -17,9 +17,10 @@ static void buf_request(struct Buf *, int);
 #define NBUCKET               64
 
 enum {
-  BUF_FLAGS_VALID = (1 << 0),
-  BUF_FLAGS_DIRTY = (1 << 1),
-  BUF_FLAGS_ERROR = (1 << 2),
+  BUF_FLAGS_VALID      = (1 << 0),
+  BUF_FLAGS_DIRTY      = (1 << 1),
+  BUF_FLAGS_ERROR      = (1 << 2),
+  BUF_FLAGS_READ_AHEAD = (1 << 3),
 };
 
 static struct {
@@ -119,13 +120,22 @@ buf_free_data(void *data, size_t block_size)
     buf_free_page_data(data, block_size);
 }
 
+static struct Buf *
+buf_cache_remove(void)
+{
+  if (k_list_is_empty(&buf_cache.head))
+    return NULL;
+  else
+    return K_CONTAINER_OF(buf_cache.head.prev, struct Buf, _cache_link);
+}
+
 static void
 buf_cache_insert(struct Buf *buf)
 {
   if (!k_list_is_null(&buf->_cache_link))
     k_list_remove(&buf->_cache_link);
 
-  k_list_add_back(&buf_cache.head, &buf->_cache_link);
+  k_list_add_front(&buf_cache.head, &buf->_cache_link);
 }
 
 static struct Buf *
@@ -189,10 +199,7 @@ buf_cache_lookup(unsigned block_no, dev_t dev, struct Buf **unused_store)
   }
 
   if (unused_store) {
-    if (k_list_is_empty(&buf_cache.head))
-      *unused_store = NULL;
-    else
-      *unused_store = K_CONTAINER_OF(buf_cache.head.next, struct Buf, _cache_link);
+    *unused_store = buf_cache_remove();
   }
 
   return NULL;
@@ -369,6 +376,5 @@ buf_request(struct Buf *buf, int type)
     k_panic("no block device %d found", buf->dev);
 
   buf_request_init(&req, buf, type);
-
   dev->request(&req);
 }

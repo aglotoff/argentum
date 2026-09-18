@@ -7,9 +7,9 @@
 #include <kernel/object_pool.h>
 #include <kernel/page.h>
 
-static int  interrupt_handler_call(int);
+static int  interrupt_handler_call(struct Thread *, int);
 static void interrupt_task_entry(void *);
-static int  interrupt_task_notify(int, void *);
+static int  interrupt_task_notify(int, void *, struct Thread *);
 
 // TODO: should be architecture-specific?
 #define INTERRUPT_HANDLER_MAX       64
@@ -73,7 +73,7 @@ interrupt_attach_task(int irq, void (*handler)(int, void *), void *handler_arg)
 }
 
 void
-interrupt_dispatch(struct TrapFrame *tf)
+interrupt_dispatch(struct Thread *my_thread, struct TrapFrame *tf)
 {
   int irq = arch_interrupt_id(tf);
   int should_unmask;
@@ -84,7 +84,7 @@ interrupt_dispatch(struct TrapFrame *tf)
 
   arch_interrupt_eoi(irq);
 
-  should_unmask = interrupt_handler_call(irq);
+  should_unmask = interrupt_handler_call(my_thread, irq);
   if (should_unmask)
     arch_interrupt_unmask(irq);
 
@@ -92,11 +92,14 @@ interrupt_dispatch(struct TrapFrame *tf)
 }
 
 static int
-interrupt_handler_call(int irq)
+interrupt_handler_call(struct Thread *my_thread, int irq)
 {
+  (void) my_thread;
+
   if (interrupt_handlers[irq].handler)
     return interrupt_handlers[irq].handler(irq,
-                                           interrupt_handlers[irq].handler_arg);
+                                           interrupt_handlers[irq].handler_arg,
+                                          my_thread);
  
   // TODO: warn
   k_warn("Unexpected IRQ %d from CPU %d\n", irq, k_cpu_id());
@@ -118,7 +121,7 @@ interrupt_task_entry(void *arg)
 }
 
 static int
-interrupt_task_notify(int irq, void *arg)
+interrupt_task_notify(int irq, void *arg, struct Thread *)
 {
   struct InterruptTask *isr = (struct InterruptTask *) arg;
 

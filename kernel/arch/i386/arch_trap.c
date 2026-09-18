@@ -20,7 +20,7 @@
 
 // Handle data or prefetch abort
 static void
-trap_handle_pgfault(struct TrapFrame *tf)
+trap_handle_pgfault(struct Thread *my_thread, struct TrapFrame *tf)
 {
   uint32_t address;
   struct Process *process;
@@ -33,7 +33,7 @@ trap_handle_pgfault(struct TrapFrame *tf)
     k_panic("kernel fault va %p", address);
   }
 
-  process = process_current();
+  process = my_thread->process;
   k_assert(process != NULL);
 
   if ((tf->error & 0x3) == 0x3) {
@@ -57,14 +57,14 @@ trap(struct TrapFrame *tf)
   struct Thread *my_thread = thread_current();
 
   if ((tf->trapno >= T_IRQ0) && (tf->trapno < (T_IRQ0 + 32))) {
-    interrupt_dispatch(tf);
+    interrupt_dispatch(my_thread, tf);
   } else {
     switch (tf->trapno) {
     case T_PF:
-      trap_handle_pgfault(tf);
+      trap_handle_pgfault(my_thread, tf);
       break;
     case T_SYSCALL:
-      tf->eax = sys_dispatch();
+      tf->eax = sys_dispatch(my_thread);
       break;
     default:
       print_trapframe(tf);
@@ -131,7 +131,7 @@ print_trapframe(struct TrapFrame *tf)
 }
 
 int
-ipi_irq(int, void *)
+ipi_irq(int, void *, struct Thread *)
 {
   // TODO
   return -1;

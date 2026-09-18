@@ -47,6 +47,8 @@ int  k_spinlock_holding(struct KSpinLock *);
 /*                           Architecture Interface                           */
 /* -------------------------------------------------------------------------- */
 
+#ifndef K_ARCH_SPINLOCK_ACQUIRE_DEFINED
+
 /**
  * @brief Acquire a low-level hardware spinlock.
  *
@@ -59,6 +61,10 @@ int  k_spinlock_holding(struct KSpinLock *);
  */
 void k_arch_spinlock_acquire(volatile int *);
 
+#endif // !K_ARCH_SPINLOCK_ACQUIRE_DEFINED
+
+#ifndef K_ARCH_SPINLOCK_RELEASE_DEFINED
+
 /**
  * @brief Release a low-level hardware spinlock.
  *
@@ -67,5 +73,7 @@ void k_arch_spinlock_acquire(volatile int *);
  * @param lock Pointer to the architecture-specific lock variable.
  */
 void k_arch_spinlock_release(volatile int *);
+
+#endif // !K_ARCH_SPINLOCK_RELEASE_DEFINED
 
 #endif  // !__KERNEL_INCLUDE_CORE_SPINLOCK_H__

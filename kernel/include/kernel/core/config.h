@@ -10,6 +10,8 @@
 
 #include <kernel/console.h> // _panic, _warn
 
+#include <arch_core.h>
+
 /* -------------------------------------------------------------------------- */
 /*                          Core Type and Constant Aliases                    */
 /* -------------------------------------------------------------------------- */
@@ -229,6 +231,8 @@ void on_spinlock_trace_print(struct KSpinLock *);
  */
 #define K_ON_SCHED_IDLE            on_sched_idle
 
+#ifndef K_CPU_ID_DEFINED
+
 /**
  * @brief Get the current CPU ID.
  *
@@ -240,5 +244,7 @@ void on_spinlock_trace_print(struct KSpinLock *);
  *       handlers, as it typically reads from a CPU-local register or memory.
  */
 unsigned k_cpu_id(void);
+
+#endif // !K_CPU_ID_DEFINED
 
 #endif  // !__INCLUDE_KERNEL_CORE_CONFIG_H__

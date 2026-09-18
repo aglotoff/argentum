@@ -1,9 +1,13 @@
 #ifndef __INCLUDE_KERNEL_CORE_IRQ_H__
 #define __INCLUDE_KERNEL_CORE_IRQ_H__
 
+#include <arch_core.h>
+
 /* -------------------------------------------------------------------------- */
 /*                           Architecture Interface                           */
 /* -------------------------------------------------------------------------- */
+
+#ifndef K_ARCH_IRQ_IS_ENABLED_DEFINED
 
 /**
  * @brief Check whether interrupts are currently enabled.
@@ -19,6 +23,10 @@
  */
 int  k_arch_irq_is_enabled(void);
 
+#endif  // !K_ARCH_IRQ_IS_ENABLED_DEFINED
+
+#ifndef K_ARCH_IRQ_ENABLE_DEFINED
+
 /**
  * @brief Enable maskable hardware interrupts.
  *
@@ -30,6 +38,10 @@ int  k_arch_irq_is_enabled(void);
  */
 void k_arch_irq_enable(void);
 
+#endif  // !K_ARCH_IRQ_ENABLE_DEFINED
+
+#ifndef K_ARCH_IRQ_DISABLE_DEFINED
+
 /**
  * @brief Disable maskable hardware interrupts.
  *
@@ -40,6 +52,10 @@ void k_arch_irq_enable(void);
  * disable bit in a processor status register.
  */
 void k_arch_irq_disable(void);
+
+#endif  // !K_ARCH_IRQ_DISABLE_DEFINED
+
+#ifndef K_ARCH_IRQ_STATE_SAVE_DEFINED
 
 /**
  * @brief Save the current interrupt state and disable interrupts.
@@ -56,6 +72,10 @@ void k_arch_irq_disable(void);
  */
 int  k_arch_irq_state_save(void);
 
+#endif  // !K_ARCH_IRQ_STATE_SAVE_DEFINED
+
+#ifndef K_ARCH_IRQ_STATE_RESTORE_DEFINED
+
 /**
  * @brief Restore a previously saved interrupt state.
  *
@@ -69,6 +89,8 @@ int  k_arch_irq_state_save(void);
  *              returned by `k_arch_irq_state_save()`.
  */
 void k_arch_irq_state_restore(int);
+
+#endif  // !K_ARCH_IRQ_STATE_RESTORE_DEFINED
 
 /* -------------------------------------------------------------------------- */
 /*                                 Kernel API                                 */

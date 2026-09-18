@@ -89,10 +89,8 @@ time_nanosleep(struct timespec *rqtp, struct timespec *rmtp)
 }
 
 int
-timer_irq(int, void *)
+timer_irq(int, void *, struct Thread *my_thread)
 {
-  struct Thread *my_thread = thread_current();
-
   if (my_thread != NULL) {
     if (arch_trap_is_user(my_thread->tf)) {
       process_update_times(my_thread, 1, 0);

@@ -1,0 +1,4 @@
+#ifndef _ARCH_ARM_ARCH_CORE_H
+#define _ARCH_ARM_ARCH_CORE_H
+
+#endif // !_ARCH_ARM_ARCH_CORE_H

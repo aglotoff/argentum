@@ -176,16 +176,20 @@ _k_mutex_recalc_priority(struct KMutex *mutex)
   }
 }
 
-void
+struct KTask *
 _k_mutex_unlock(struct KMutex *mutex)
 {
+  struct KTask *task;
+
   k_list_remove(&mutex->link);
   mutex->owner = K_NULL;
   
-  _k_sched_wakeup_one_locked(&mutex->queue, 0);
+  task = _k_sched_wakeup_one_locked(&mutex->queue, 0);
 
   _k_mutex_recalc_priority(mutex);
   _k_sched_update_effective_priority();
+
+  return task;
 }
 
 /**
@@ -196,11 +200,16 @@ _k_mutex_unlock(struct KMutex *mutex)
 int
 k_mutex_unlock(struct KMutex *mutex)
 {
+  struct KTask *task;
+  
   k_assert(k_mutex_holding(mutex));
 
   _k_sched_lock();
 
-  _k_mutex_unlock(mutex);
+  task = _k_mutex_unlock(mutex);
+  if (task != K_NULL) {
+    _k_sched_may_yield(task);
+  }
 
   _k_sched_unlock();
 

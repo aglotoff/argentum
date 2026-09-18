@@ -260,7 +260,7 @@ resolve(const char *path, struct ExecContext *ctx)
 // }
 
 static int
-load_elf(struct ExecContext *ctx)
+load_elf(struct ExecContext *ctx, const char *path)
 {
   Elf32_Ehdr elf;
   Elf32_Phdr ph;
@@ -279,6 +279,8 @@ load_elf(struct ExecContext *ctx)
 
   off = elf.phoff;
   while ((size_t) off < elf.phoff + elf.phnum * sizeof(ph)) {
+    k_tick_t time;
+
     if ((r = connection_seek(ctx->file, off, SEEK_SET)) < 0)
       return r;
 
@@ -308,8 +310,14 @@ load_elf(struct ExecContext *ctx)
     if ((r = connection_seek(ctx->file, ph.offset, SEEK_SET)) < 0)
       return r;
 
+    time = k_tick_get();
+
     if ((r = connection_read(ctx->file, (uintptr_t) ph.vaddr, ph.filesz)) < 0)
       return r;
+
+    if (k_tick_get() - time > 5) {
+      cprintf("\x1b[32m[k] exec %s - %d\x1b[0m\n", path, k_tick_get() - time);
+    }
 
     if (ph.memsz > ph.filesz) {
       memset((uint8_t *) ph.vaddr + ph.filesz, 0, ph.memsz - ph.filesz);
@@ -422,7 +430,7 @@ process_exec(const char *path, uintptr_t argv_va, uintptr_t envp_va)
   if ((r = user_stack_finalize(&ctx)) != 0)
     goto out5;
 
-  time = k_tick_get();
+  
 
   proc = process_current();
 
@@ -435,12 +443,10 @@ process_exec(const char *path, uintptr_t argv_va, uintptr_t envp_va)
 
   process_unlock();
 
-  if ((r = load_elf(&ctx)) != 0)
+  if ((r = load_elf(&ctx, path)) != 0)
     goto out5;
 
   fs_close(ctx.file);
-
-  //cprintf("\x1b[32m[k] exec %s - %d\x1b[0m\n", path, k_tick_get() - time);
 
   sys_free_args(envp);
   sys_free_args(argv);

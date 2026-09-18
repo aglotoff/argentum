@@ -23,7 +23,7 @@ void            _k_sched_update_effective_priority(void);
 void            _k_sched_check_quantum(void);
 
 int             _k_mutex_timed_lock(struct KMutex *, k_tick_t);
-void            _k_mutex_unlock(struct KMutex *);
+struct KTask   *_k_mutex_unlock(struct KMutex *);
 int             _k_mutex_get_highest_priority(struct KListLink *);
 void            _k_mutex_may_raise_priority(struct KMutex *, int);
 
@@ -72,12 +72,16 @@ _k_sched_wakeup_all(struct KListLink *task_list, int result)
   _k_sched_unlock();
 }
 
-static inline void
+static inline struct KTask *
 _k_sched_wakeup_one(struct KListLink *queue, int result)
 {
+  struct KTask *task;
+
   _k_sched_lock();
-  _k_sched_wakeup_one_locked(queue, result);
+  task = _k_sched_wakeup_one_locked(queue, result);
   _k_sched_unlock();
+
+  return task;
 }
 
 /**

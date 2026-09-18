@@ -9,8 +9,8 @@
         "./sysroot/usr/include",
         "./kernel/include",
         "./kernel/arch/i386/include",
-        "./kernel/net/lwip/argentum",
-        "./kernel/net/lwip/include"
+        "./kernel/net/lwip",
+        "./kernel/net/lwip-2.2.1/src/include"
       ],
       "intelliSenseMode": "linux-gcc-x64",
       "compilerPath": "/usr/local/bin/i386-pc-argentum-gcc",

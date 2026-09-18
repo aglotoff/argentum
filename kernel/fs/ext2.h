@@ -193,7 +193,6 @@ ssize_t       ext2_read_data(struct Inode *, void *, size_t, off_t);
 ssize_t       ext2_write(struct Request *, struct Inode *, size_t, off_t);
 ssize_t       ext2_write_data(struct Inode *, uintptr_t, size_t, off_t);
 ssize_t       ext2_readdir(struct Request *, struct Inode *, void *, FillDirFunc, off_t);
-uint32_t      ext2_inode_get_block(struct Inode *, uint32_t, int);
 
 ssize_t       ext2_readlink(struct Request *, struct Inode *, size_t);
 ssize_t       ext2_read(struct Request *, struct Inode *, size_t, off_t);

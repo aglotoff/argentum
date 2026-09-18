@@ -28,12 +28,6 @@ arch_on_thread_after_switch(struct Thread *thread)
   asm volatile("fxsave (%0)" : : "r" (thread->task.kstack));
 }
 
-unsigned
-k_cpu_id(void)
-{
-  return lapic_id();
-}
-
 static inline uint32_t
 ebp_get(void)
 {

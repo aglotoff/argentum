@@ -17,7 +17,7 @@
 
 #include <arch/arm/regs.h>
 
-static void trap_handle_abort(struct TrapFrame *);
+static void trap_handle_abort(struct Thread *, struct TrapFrame *);
 
 /**
  * Common entry point for all traps, including system calls. The TrapFrame
@@ -41,15 +41,15 @@ trap(struct TrapFrame *tf)
   switch (tf->trapno) {
   case T_DABT:
   case T_PABT:
-    trap_handle_abort(tf);
+    trap_handle_abort(my_thread, tf);
     break;
   case T_SWI:
     k_irq_enable();
-    tf->r0 = sys_dispatch();
+    tf->r0 = sys_dispatch(my_thread);
     k_irq_disable();
     break;
   case T_IRQ:
-    interrupt_dispatch(tf);
+    interrupt_dispatch(my_thread, tf);
     break;
   case T_UNDEF:
     if ((tf->psr & PSR_M_MASK) == PSR_M_USR) {
@@ -75,7 +75,7 @@ trap(struct TrapFrame *tf)
 
 // Handle data or prefetch abort
 static void
-trap_handle_abort(struct TrapFrame *tf)
+trap_handle_abort(struct Thread *my_thread, struct TrapFrame *tf)
 {
   uint32_t address, status;
   struct Process *process;
@@ -91,7 +91,7 @@ trap_handle_abort(struct TrapFrame *tf)
     k_panic("kernel fault va %p status %#x", address, status);
   }
 
-  process = process_current();
+  process = my_thread->process;
   k_assert(process != NULL);
 
   // Try to handle VM fault first (it may be caused by copy-on-write pages)
@@ -166,7 +166,7 @@ print_trapframe(struct TrapFrame *tf)
 }
 
 int
-ipi_irq(int, void *)
+ipi_irq(int, void *, struct Thread *)
 {
   return 1;
 }

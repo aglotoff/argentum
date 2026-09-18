@@ -22,7 +22,7 @@ static int k_semaphore_try_get_locked(struct KSemaphore *);
 void
 k_semaphore_create(struct KSemaphore *sem, int initial_count)
 {
-  k_spinlock_init(&sem->lock, "k_semaphore");
+  // k_spinlock_init(&sem->lock, "k_semaphore");
   k_list_init(&sem->sleep_queue);
   sem->object_tag = K_SEMAPHORE_TAG;
   sem->count = initial_count;
@@ -48,9 +48,9 @@ k_semaphore_destroy(struct KSemaphore *sem)
   k_assert(sem != K_NULL);
   k_assert(sem->object_tag == K_SEMAPHORE_TAG);
 
-  k_spinlock_acquire(&sem->lock);
+  //k_spinlock_acquire(&sem->lock);
   _k_sched_wakeup_all(&sem->sleep_queue, K_ERR_INVAL);
-  k_spinlock_release(&sem->lock);
+  //k_spinlock_release(&sem->lock);
 
   sem->object_tag = 0;
 
@@ -76,9 +76,11 @@ k_semaphore_try_get(struct KSemaphore *sem)
   k_assert(sem != K_NULL);
   k_assert(sem->object_tag == K_SEMAPHORE_TAG);
 
-  k_spinlock_acquire(&sem->lock);
+  //k_spinlock_acquire(&sem->lock);
+  _k_sched_lock();
   r = k_semaphore_try_get_locked(sem);
-  k_spinlock_release(&sem->lock);
+  _k_sched_unlock();
+  //k_spinlock_release(&sem->lock);
 
   return r;
 }
@@ -112,7 +114,8 @@ k_semaphore_timed_get(struct KSemaphore *sem,
   k_assert(sem != K_NULL);
   k_assert(sem->object_tag == K_SEMAPHORE_TAG);
 
-  k_spinlock_acquire(&sem->lock);
+  //k_spinlock_acquire(&sem->lock);
+  _k_sched_lock();
 
   while ((r = k_semaphore_try_get_locked(sem)) < 0) {
     if (r != K_ERR_AGAIN)
@@ -123,12 +126,14 @@ k_semaphore_timed_get(struct KSemaphore *sem,
                         ? K_TASK_STATE_SLEEP_UNWAKEABLE
                         : K_TASK_STATE_SLEEP,
                        timeout,
-                       &sem->lock);
+                       K_NULL);
+                       //&sem->lock);
     if (r < 0)
       break;
   }
 
-  k_spinlock_release(&sem->lock);
+  _k_sched_unlock();
+  //k_spinlock_release(&sem->lock);
 
   return r;
 }
@@ -159,17 +164,24 @@ k_semaphore_try_get_locked(struct KSemaphore *sem)
 int
 k_semaphore_put(struct KSemaphore *sem)
 {
+  struct KTask *task;
+  
   k_assert(sem != K_NULL);
   k_assert(sem->object_tag == K_SEMAPHORE_TAG);
   
-  k_spinlock_acquire(&sem->lock);
+  //k_spinlock_acquire(&sem->lock);
+  _k_sched_lock();
   
   k_assert(sem->count >= 0);
   sem->count++;
 
-  _k_sched_wakeup_one(&sem->sleep_queue, 0);
+  task = _k_sched_wakeup_one_locked(&sem->sleep_queue, 0);
+  if (task != K_NULL) {
+    _k_sched_may_yield(task);
+  }
 
-  k_spinlock_release(&sem->lock);
+  _k_sched_unlock();
+  //k_spinlock_release(&sem->lock);
 
   // TODO: check reschedule
 
@@ -182,14 +194,16 @@ k_semaphore_set(struct KSemaphore *sem, int count)
   k_assert(sem != K_NULL);
   k_assert(sem->object_tag == K_SEMAPHORE_TAG);
   
-  k_spinlock_acquire(&sem->lock);
+  //k_spinlock_acquire(&sem->lock);
+  _k_sched_lock();
   
   sem->count = count;
 
   if (sem->count > 0)
-    _k_sched_wakeup_one(&sem->sleep_queue, 0);
+    _k_sched_wakeup_one_locked(&sem->sleep_queue, 0);
 
-  k_spinlock_release(&sem->lock);
+  _k_sched_unlock();
+  //k_spinlock_release(&sem->lock);
 
   // TODO: check reschedule
 

@@ -151,7 +151,7 @@ realview_rtc_set_time(time_t time)
 }
 
 static int
-realview_pb_a8_timer_irq(int irq, void *arg)
+realview_pb_a8_timer_irq(int irq, void *arg, struct Thread *)
 {
   (void) irq;
   sp804_eoi(&timer01);
@@ -345,7 +345,7 @@ MACH_DEFINE(realview_pb_a8) {
 };
 
 static int
-realview_pbx_a9_timer_irq(int irq, void *arg)
+realview_pbx_a9_timer_irq(int irq, void *arg, struct Thread *)
 {
   (void) irq;
   ptimer_eoi(&ptimer);
