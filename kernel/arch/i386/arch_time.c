@@ -53,6 +53,21 @@ cmos_read(uint8_t address, int bcd)
   return bcd ? bcd2bin(value) : value;
 }
 
+static int
+cmos_exists(void)
+{
+  uint8_t status = cmos_read(CMOS_ADDRESS_STATUS_A, 0);
+  return (status != 0xff) && (status != 0x00);
+}
+
+// TODO: bounded wait?
+static void
+cmos_wait(void)
+{
+  while (cmos_read(CMOS_ADDRESS_STATUS_A, 0) & CMOS_UIP)
+    ;
+}
+
 static void
 cmos_get_time(struct tm *tm)
 {
@@ -99,11 +114,29 @@ arch_time_init(void)
 time_t
 arch_get_time_seconds(void)
 {
-  struct tm tm;
+  time_t time1, time2;
 
-  k_spinlock_acquire(&cmos_lock);
-  cmos_get_time(&tm);
-  k_spinlock_release(&cmos_lock);
+  // TODO: bounded wait?
+  do {
+    struct tm tm;
 
-  return mktime(&tm);
+    k_spinlock_acquire(&cmos_lock);
+
+    if (!cmos_exists()) {
+      k_spinlock_release(&cmos_lock);
+      return 0;
+    }
+
+    cmos_wait();
+
+    cmos_get_time(&tm);
+    time1 = mktime(&tm);
+
+    cmos_get_time(&tm);
+    time2 = mktime(&tm);
+
+    k_spinlock_release(&cmos_lock);
+  } while (time1 != time2);
+
+  return time1;
 }
