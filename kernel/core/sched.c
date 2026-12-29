@@ -288,6 +288,23 @@ _k_sched_wakeup_one_locked(struct KListLink *queue, int result)
   return task;
 }
 
+unsigned
+_k_sched_wakeup_n_locked(struct KListLink *queue, unsigned n, int result)
+{
+  unsigned i;
+
+  k_assert(k_spinlock_holding(&_k_sched_spinlock));
+
+  for (i = 0; (i < n) && !k_list_is_empty(queue); i++) {
+    struct KListLink *link = queue->next;
+    struct KTask *task = K_CONTAINER_OF(link, struct KTask, link);
+
+    _k_sched_resume(task, result);
+  }
+
+  return i;
+}
+
 void
 _k_sched_resume(struct KTask *task, int result)
 {

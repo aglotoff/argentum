@@ -3,7 +3,6 @@
 
 #include <kernel/core/config.h>
 #include <kernel/core/list.h>
-#include <kernel/core/spinlock.h>
 #include <kernel/core/types.h>
 
 /**
@@ -17,17 +16,16 @@
  */
 struct KSemaphore {
   int object_tag;
-  struct KSpinLock lock;
-  unsigned long count;
+  unsigned count;
   struct KListLink sleep_queue;
 };
 
-void k_semaphore_create(struct KSemaphore *, int);
+void k_semaphore_create(struct KSemaphore *, unsigned);
 void k_semaphore_destroy(struct KSemaphore *);
 int k_semaphore_try_get(struct KSemaphore *);
 int k_semaphore_timed_get(struct KSemaphore *, k_tick_t, int);
 int k_semaphore_put(struct KSemaphore *);
-int k_semaphore_set(struct KSemaphore *, int);
+int k_semaphore_set(struct KSemaphore *, unsigned);
 
 /**
  * @brief Acquire a semaphore.
@@ -39,7 +37,7 @@ int k_semaphore_set(struct KSemaphore *, int);
  * @param sem Pointer to the semaphore to acquire.
  * @param options Sleeping behavior flags (e.g., `K_SLEEP_UNWAKEABLE`).
  *
- * @retval `>=0` Remaining semaphore count on success.
+ * @retval `0` On success.
  * @retval `K_ERR_INTR` Wait was interrupted.
  * 
  * @note This function may cause the calling task to sleep and should be 
