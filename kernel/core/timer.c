@@ -172,10 +172,10 @@ _k_timer_timeout(struct KTimeoutEntry *entry)
 }
 
 void
-_k_timer_adjust_timeouts(k_tick_t ticks)
+_k_timer_tick(void)
 {
   k_spinlock_acquire(&k_timer_lock);
-  _k_timeout_queue_adjust(&k_timer_queue, _k_timer_timeout, ticks);
+  _k_timeout_queue_tick(&k_timer_queue, _k_timer_timeout);
   k_spinlock_release(&k_timer_lock);
 }
 

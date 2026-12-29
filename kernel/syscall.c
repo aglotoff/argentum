@@ -435,11 +435,13 @@ sys_nanosleep(struct Thread *my_thread)
   if ((r = sys_arg_va(my_thread, 1, &rmt_va, 1)) < 0)
     goto out2;
 
-  if ((r = time_nanosleep(rqtp, &rmt)) < 0)
-    goto out2;
+  r = time_nanosleep(rqtp, &rmt);
 
-  if (rmt_va && ((r = sys_copy_out(my_thread, &rmt, rmt_va, sizeof rmt)) < 0))
-    goto out2;
+  if ((r == -EINTR) && rmt_va) {
+    int r_copy = sys_copy_out(my_thread, &rmt, rmt_va, sizeof rmt);
+    if (r_copy < 0)
+      r = r_copy;
+  }
 
 out2:
   if (rqtp != NULL)

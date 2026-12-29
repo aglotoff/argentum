@@ -79,14 +79,13 @@ _k_timeout_queue_remove(struct KListLink *queue, struct KTimeoutEntry *entry)
 }
 
 void
-_k_timeout_queue_adjust(struct KListLink *queue,
-                        void (*callback)(struct KTimeoutEntry *),
-                        k_tick_t delta_ticks)
+_k_timeout_queue_tick(struct KListLink *queue,
+                      void (*callback)(struct KTimeoutEntry *))
 {
   struct KListLink *link;
   struct KTimeoutEntry *entry;
 
-  if (k_list_is_empty(queue) || (delta_ticks == 0))
+  if (k_list_is_empty(queue))
     return;
 
   link = queue->next;
@@ -94,46 +93,18 @@ _k_timeout_queue_adjust(struct KListLink *queue,
 
   k_assert(entry->remain != 0);
 
-  if (delta_ticks < 0) {
-    // Negative delta: push the head entry further into the "future"
-    entry->remain += -delta_ticks;
-    return;
-  }
+  entry->remain--;
 
-  // Positive delta: simulate the passage of time.
+  // For each expired entry, remove it and invoke the callback
+  while (entry->remain == 0) {
+    k_list_remove(link);
 
-  // FIXME: Large positive deltas may cause a cascade of expired timers!
+    callback(entry);
 
-  while (delta_ticks > 0) {
-    k_tick_t ticks_to_subtract = delta_ticks;
-    
-    if (ticks_to_subtract < entry->remain) {
-      // The head entry does not fully expire within this delta
-      entry->remain -= ticks_to_subtract;
-      break;
-    }
+    if (k_list_is_empty(queue))
+      return;
 
-    if (ticks_to_subtract > entry->remain) {
-      // Clamp to the remaining time of the current head entry
-      ticks_to_subtract = entry->remain;
-    }
-
-    entry->remain -= ticks_to_subtract;
-
-    // For each expired entry, remove it and invoke the callback
-    while (entry->remain == 0) {
-      k_list_remove(link);
-
-      callback(entry);
-
-      if (k_list_is_empty(queue))
-        return;
-
-      link = queue->next;
-      entry = K_CONTAINER_OF(link, struct KTimeoutEntry, link);
-    }
-
-    // Reduce delta by whatever amount was actually consumed and continue
-    delta_ticks -= ticks_to_subtract;
+    link = queue->next;
+    entry = K_CONTAINER_OF(link, struct KTimeoutEntry, link);
   }
 }

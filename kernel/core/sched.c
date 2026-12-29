@@ -386,10 +386,10 @@ _k_sched_check_quantum(void)
 }
 
 void
-_k_sched_adjust_timeouts(k_tick_t delta_tick)
+_k_sched_tick(void)
 {
   _k_sched_lock();
-  _k_timeout_queue_adjust(&_k_sched_timeouts, k_task_timeout_callback, delta_tick);
+  _k_timeout_queue_tick(&_k_sched_timeouts, k_task_timeout_callback);
   _k_sched_unlock();
 }
 
