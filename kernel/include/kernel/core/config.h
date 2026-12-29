@@ -147,6 +147,11 @@ typedef uintptr_t   k_uintptr_t;
  */
 #define K_ERR_INTR      (-EINTR)
 
+/**
+ * @brief Value too large
+ */
+#define K_ERR_OVERFLOW  (-EOVERFLOW)
+
 /* -------------------------------------------------------------------------- */
 /*                                 Utilities                                  */
 /* -------------------------------------------------------------------------- */
