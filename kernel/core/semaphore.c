@@ -109,10 +109,12 @@ k_semaphore_timed_get(struct KSemaphore *sem,
                       k_tick_t timeout,
                       int options)
 {
-  int r;
+  int r, is_timed_sleep;
 
   k_assert(sem != K_NULL);
   k_assert(sem->object_tag == K_SEMAPHORE_TAG);
+
+  is_timed_sleep = (timeout != 0);
 
   //k_spinlock_acquire(&sem->lock);
   _k_sched_lock();
@@ -121,13 +123,12 @@ k_semaphore_timed_get(struct KSemaphore *sem,
     if (r != K_ERR_AGAIN)
       break;
 
-    r = _k_sched_sleep(&sem->sleep_queue,
-                       options & K_SLEEP_UNWAKEABLE
-                        ? K_TASK_STATE_SLEEP_UNWAKEABLE
-                        : K_TASK_STATE_SLEEP,
-                       timeout,
-                       K_NULL);
-                       //&sem->lock);
+    if (is_timed_sleep) {
+      r = _k_sched_timed_sleep(&sem->sleep_queue, options, &timeout);
+    } else {
+      r = _k_sched_sleep(&sem->sleep_queue, options);
+    }
+
     if (r < 0)
       break;
   }

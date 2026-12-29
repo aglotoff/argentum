@@ -89,12 +89,11 @@ k_condvar_timed_wait(struct KCondVar *cond,
 
   _k_mutex_unlock(mutex);
 
-  r = _k_sched_sleep(&cond->sleep_queue,
-                     options & K_SLEEP_UNWAKEABLE
-                      ? K_TASK_STATE_SLEEP_UNWAKEABLE
-                      : K_TASK_STATE_SLEEP,
-                     timeout,
-                     K_NULL);
+  if (timeout) {
+    r = _k_sched_timed_sleep(&cond->sleep_queue, options, &timeout);
+  } else {
+    r = _k_sched_sleep(&cond->sleep_queue, options);
+  }
 
   _k_mutex_timed_lock(mutex, 0);
 

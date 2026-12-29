@@ -131,10 +131,12 @@ k_mailbox_timed_receive(struct KMailBox *mailbox,
                         k_tick_t timeout,
                         int options)
 {
-  int r;
+  int r, is_timed_sleep;
 
   k_assert(mailbox != K_NULL);
   k_assert(mailbox->object_tag == K_MAILBOX_TAG);
+
+  is_timed_sleep = (timeout != 0);
 
   k_spinlock_acquire(&mailbox->lock);
 
@@ -142,12 +144,18 @@ k_mailbox_timed_receive(struct KMailBox *mailbox,
     if (r != K_ERR_AGAIN)
       break;
 
-    r = _k_sched_sleep(&mailbox->receivers,
-                       options & K_SLEEP_UNWAKEABLE
-                        ? K_TASK_STATE_SLEEP_UNWAKEABLE
-                        : K_TASK_STATE_SLEEP,
-                       timeout,
-                       &mailbox->lock);
+    _k_sched_lock();
+    k_spinlock_release(&mailbox->lock);
+
+    if (is_timed_sleep) {
+      r = _k_sched_timed_sleep(&mailbox->receivers, options, &timeout);
+    } else {
+      r = _k_sched_sleep(&mailbox->receivers, options);
+    }
+
+    _k_sched_unlock();
+    k_spinlock_acquire(&mailbox->lock);
+
     if (r < 0)
       break;
   }
@@ -229,10 +237,12 @@ k_mailbox_timed_send(struct KMailBox *mailbox,
                      k_tick_t timeout,
                      int options)
 {
-  int r;
+  int r, is_timed_sleep;
 
   k_assert(mailbox != K_NULL);
   k_assert(mailbox->object_tag == K_MAILBOX_TAG);
+
+  is_timed_sleep = (timeout != 0);
 
   k_spinlock_acquire(&mailbox->lock);
 
@@ -240,12 +250,18 @@ k_mailbox_timed_send(struct KMailBox *mailbox,
     if (r != K_ERR_AGAIN)
       break;
 
-    r = _k_sched_sleep(&mailbox->senders,
-                       options & K_SLEEP_UNWAKEABLE
-                        ? K_TASK_STATE_SLEEP_UNWAKEABLE
-                        : K_TASK_STATE_SLEEP,
-                       timeout,
-                       &mailbox->lock);
+    _k_sched_lock();
+    k_spinlock_release(&mailbox->lock);
+
+    if (is_timed_sleep) {
+      r = _k_sched_timed_sleep(&mailbox->senders, options, &timeout);
+    } else {
+      r = _k_sched_sleep(&mailbox->senders, options);
+    }
+
+    _k_sched_unlock();
+    k_spinlock_acquire(&mailbox->lock);
+
     if (r < 0)
       break;
   }
