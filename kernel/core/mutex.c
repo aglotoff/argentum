@@ -102,7 +102,9 @@ int
 _k_mutex_timed_lock(struct KMutex *mutex, k_tick_t timeout)
 {
   struct KTask *my_task = k_task_current();
-  int r;
+  int r, is_timed_sleep;
+
+  is_timed_sleep = (timeout != 0);
 
   while ((r = k_mutex_try_lock_locked(mutex)) != 0) {
     if (r != K_ERR_AGAIN)
@@ -111,7 +113,13 @@ _k_mutex_timed_lock(struct KMutex *mutex, k_tick_t timeout)
     _k_mutex_may_raise_priority(mutex, my_task->priority);
 
     my_task->sleep_on_mutex = mutex;
-    r = _k_sched_sleep(&mutex->queue, K_TASK_STATE_SLEEP_UNWAKEABLE, timeout, K_NULL);
+
+    if (is_timed_sleep) {
+      r = _k_sched_timed_sleep(&mutex->queue, K_SLEEP_UNWAKEABLE, &timeout);
+    } else {
+      r = _k_sched_sleep(&mutex->queue, K_SLEEP_UNWAKEABLE);
+    }
+    
     my_task->sleep_on_mutex = K_NULL;
 
     if (r < 0)

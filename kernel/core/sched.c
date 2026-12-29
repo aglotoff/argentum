@@ -169,22 +169,11 @@ static void _k_sched_sleep_queue_add(struct KListLink *, struct KTask *);
 // This function blocks the current task, optionally adding it to a
 // synchronization or wait queue, and switches context to allow another
 // task to execute.
-// If a timeout is provided, the task is also added to the global timeout
-// queue and will automatically wake after the timeout expires unless woken
-// earlier.
-// Optional spinlock protecting the resource being waited on can be provided.
-// It will be released before sleeping and reacquired after wake-up.
 int
-_k_sched_sleep(struct KListLink *queue, int state, k_tick_t timeout,
-               struct KSpinLock *lock)
+_k_sched_sleep(struct KListLink *queue, int options)
 {
   struct KCpu *my_cpu;
   struct KTask *my_task;
-
-  if (lock != K_NULL) {
-    _k_sched_lock();
-    k_spinlock_release(lock);
-  }
 
   k_assert(k_spinlock_holding(&_k_sched_spinlock));
 
@@ -194,23 +183,59 @@ _k_sched_sleep(struct KListLink *queue, int state, k_tick_t timeout,
   k_assert(my_cpu->lock_count == 0);
   k_assert(my_cpu->task != K_NULL);
 
-  if (timeout != 0)
-    _k_timeout_queue_add(&_k_sched_timeouts, &my_task->timer, timeout);
-
-  my_task->state = state;
+  my_task->state = options & K_SLEEP_UNWAKEABLE
+    ? K_TASK_STATE_SLEEP_UNWAKEABLE
+    : K_TASK_STATE_SLEEP;
 
   if (queue != K_NULL)
     _k_sched_sleep_queue_add(queue, my_task);
 
   _k_sched_yield_locked(my_task);
 
-  if ((timeout != 0) && (my_task->timer.link.next != K_NULL))
-    _k_timeout_queue_remove(&_k_sched_timeouts, &my_task->timer);
+  return my_task->sleep_result;
+}
 
-  if (lock != K_NULL) {
-    _k_sched_unlock();
-    k_spinlock_acquire(lock);
+// Same as above, but the task is also added to the global timeout
+// queue and will automatically wake after the timeout expires unless woken
+// earlier.
+int
+_k_sched_timed_sleep(struct KListLink *queue, int options, k_tick_t *timeout)
+{
+  struct KCpu *my_cpu;
+  struct KTask *my_task;
+  k_tick_t start_time, elapsed_time;
+
+  k_assert(timeout != K_NULL);
+  k_assert(k_spinlock_holding(&_k_sched_spinlock));
+
+  if (*timeout == 0) {
+    return K_ERR_TIMEDOUT;
   }
+
+  my_cpu = _k_cpu();
+  my_task = my_cpu->task;
+
+  k_assert(my_cpu->lock_count == 0);
+  k_assert(my_cpu->task != K_NULL);
+
+  start_time = k_tick_get();
+  _k_timeout_queue_add(&_k_sched_timeouts, &my_task->timer, *timeout);
+
+  my_task->state = options & K_SLEEP_UNWAKEABLE
+    ? K_TASK_STATE_SLEEP_UNWAKEABLE
+    : K_TASK_STATE_SLEEP;
+
+  if (queue != K_NULL)
+    _k_sched_sleep_queue_add(queue, my_task);
+
+  _k_sched_yield_locked(my_task);
+
+  if (my_task->timer.link.next != K_NULL) {
+    _k_timeout_queue_remove(&_k_sched_timeouts, &my_task->timer);
+  }
+
+  elapsed_time = k_tick_get() - start_time;
+  *timeout = elapsed_time < *timeout ? *timeout - elapsed_time : 0;
 
   return my_task->sleep_result;
 }

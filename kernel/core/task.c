@@ -238,10 +238,11 @@ k_task_sleep(k_tick_t timeout)
 
   _k_sched_lock();
 
-  r = _k_sched_sleep(K_NULL,
-                     K_TASK_STATE_SLEEP,
-                     timeout,
-                     K_NULL);
+  if (timeout) {
+    r = _k_sched_timed_sleep(K_NULL, 0, &timeout);
+  } else {
+    r = _k_sched_sleep(K_NULL, 0);
+  }
 
   _k_sched_unlock();
 
