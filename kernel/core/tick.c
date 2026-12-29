@@ -10,7 +10,6 @@
 
 static struct KSpinLock k_tick_lock = K_SPINLOCK_INITIALIZER("k_tick");
 static k_tick_t k_tick_counter = 0; // incremented every system tick interrupt
-static k_tick_t k_tick_prev_counter = 0; // used for delta tick calculations
 
 /**
  * @brief Tick interrupt handler called periodically by the system timer.
@@ -25,8 +24,6 @@ static k_tick_t k_tick_prev_counter = 0; // used for delta tick calculations
 void
 k_tick(void)
 {
-  k_tick_t delta_tick;
-
   k_assert(!k_arch_irq_is_enabled());
 
   _k_sched_check_quantum();
@@ -38,13 +35,10 @@ k_tick(void)
 
   k_tick_counter++;
 
-  delta_tick = k_tick_counter - k_tick_prev_counter;
-  k_tick_prev_counter = k_tick_counter;
-
   k_spinlock_release(&k_tick_lock);
 
-  _k_sched_adjust_timeouts(delta_tick);
-  _k_timer_adjust_timeouts(delta_tick);
+  _k_sched_tick();
+  _k_timer_tick();
 }
 
 /**
@@ -68,9 +62,9 @@ k_tick_get(void)
  * @brief Set the system tick counter to a specific value.
  *
  * This function allows manually adjusting the tick counter, typically
- * used during system initialization or time synchronization. It should
- * be used with caution, as modifying the global tick value may affect
- * timeout and timer computations.
+ * used during system initialization. It should be used with caution, as
+ * modifying the global tick value may create a mismatch between the system's
+ * perceived time and the actual progression of timeouts
  *
  * @param counter The new tick counter value to set.
  */

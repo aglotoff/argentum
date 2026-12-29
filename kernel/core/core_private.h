@@ -19,7 +19,7 @@ int             _k_sched_sleep(struct KListLink *, int);
 int             _k_sched_timed_sleep(struct KListLink *, int, k_tick_t *);
 void            _k_sched_raise_priority(struct KTask *, int);
 void            _k_sched_recalc_priority(struct KTask *);
-void            _k_sched_adjust_timeouts(k_tick_t);
+void            _k_sched_tick(void);
 void            _k_sched_update_effective_priority(void);
 void            _k_sched_check_quantum(void);
 
@@ -28,12 +28,11 @@ struct KTask   *_k_mutex_unlock(struct KMutex *);
 int             _k_mutex_get_highest_priority(struct KListLink *);
 void            _k_mutex_may_raise_priority(struct KMutex *, int);
 
-void            _k_timer_adjust_timeouts(k_tick_t);
+void            _k_timer_tick(void);
 
 void            _k_timeout_queue_check(struct KListLink *, void (*)(struct KTimeoutEntry *));
-void            _k_timeout_queue_adjust(struct KListLink *,
-                        void (*callback)(struct KTimeoutEntry *),
-                        k_tick_t);
+void            _k_timeout_queue_tick(struct KListLink *,
+                        void (*callback)(struct KTimeoutEntry *));
 void            _k_timeout_entry_create(struct KTimeoutEntry *);
 void            _k_timeout_queue_add(struct KListLink *, struct KTimeoutEntry *, k_tick_t);
 void            _k_timeout_queue_remove(struct KListLink *, struct KTimeoutEntry *);

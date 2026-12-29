@@ -11,6 +11,8 @@
 #define US_PER_TICK         10000
 /** The number of nanoseconds in one tick */
 #define NS_PER_TICK         10000000
+/** The number of nanoseconds in one second */
+#define NS_PER_SECOND       1000000000L
 
 void   arch_time_init(void);
 time_t arch_get_time_seconds(void);
@@ -58,10 +60,11 @@ ticks2timespec(unsigned long long ticks, struct timespec *ts)
   ts->tv_nsec = (ticks % TICKS_PER_SECOND) * NS_PER_TICK;
 }
 
+// converts timespec to ticks (rounding up to nearest tick)
 static inline unsigned long long
 timespec2ticks(const struct timespec *ts)
 {
-  return ts->tv_sec * TICKS_PER_SECOND + ts->tv_nsec / NS_PER_TICK;
+  return ts->tv_sec * TICKS_PER_SECOND + (ts->tv_nsec + NS_PER_TICK - 1) / NS_PER_TICK;
 }
 
 #endif  // !__KERNEL_INCLUDE_KERNEL_TIME_H__
