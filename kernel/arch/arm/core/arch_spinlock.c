@@ -5,19 +5,23 @@
 void
 k_arch_spinlock_acquire(volatile int *locked)
 {
-  int tmp1, tmp2;
+  int status, one;
 
   asm volatile(
-    "\tmov     %2, #1\n"        // Load the "lock acquired" value
+    "\tmov     %1, #1\n"           // Load the "lock acquired" value
     "\t1:\n"
-    "\tldrex   %1, [%0]\n"      // Read the lock field
-    "\tcmp     %1, #0\n"        // Is the lock free?
-    "\tbne     1b\n"            // No - try again
-    "\tstrex   %1, %2, [%0]\n"  // Try and acquire the lock
-    "\tcmp     %1, #0\n"        // Did this succeed?
-    "\tbne     1b\n"            // No - try again
-    : "+r"(locked), "=r"(tmp1), "=r"(tmp2)
-    :
+    "\tldrex   %0, [%2]\n"         // Read the lock field
+    "\tcmp     %0, #0\n"           // Is the lock free?
+    "\tbeq     2f\n"               // Yes - try to acquire it
+    "\twfe\n"                      // No - wait for a release event
+    "\tb       1b\n"
+    "\t2:\n"
+    "\tstrex   %0, %1, [%2]\n"     // Try and acquire the lock
+    "\tcmp     %0, #0\n"           // Did this succeed?
+    "\tbne     1b\n"               // No - try again
+    "\tdmb     ish\n"              // Acquire barrier
+    : "=&r"(status), "=&r"(one)
+    : "r"(locked)
     : "memory", "cc");
 }
 
@@ -25,13 +29,15 @@ k_arch_spinlock_acquire(volatile int *locked)
 void
 k_arch_spinlock_release(volatile int *locked)
 {
-  int tmp;
+  int zero;
 
   asm volatile(
-    "\tmov     %1, #0\n"
-    "\tstr     %1, [%0]\n"
-    : "+r"(locked), "=r"(tmp)
-    :
-    : "cc", "memory"
-  );
+    "\tdmb     ishst\n"            // Release barrier
+    "\tmov     %0, #0\n"
+    "\tstr     %0, [%1]\n"
+    "\tdsb     ish\n"              // Ensure store is visible before wakeup
+    "\tsev\n"                      // Wake spinning CPUs
+    : "=&r"(zero)
+    : "r"(locked)
+    : "memory");
 }
