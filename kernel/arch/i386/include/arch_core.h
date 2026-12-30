@@ -25,7 +25,7 @@ k_arch_irq_is_enabled(void)
 static inline void
 k_arch_irq_enable(void)
 {
-  asm volatile("sti");
+  asm volatile("sti" : : : "memory");
 }
 
 #define K_ARCH_IRQ_ENABLE_DEFINED
@@ -33,7 +33,7 @@ k_arch_irq_enable(void)
 static inline void
 k_arch_irq_disable(void)
 {
-  asm volatile("cli");
+  asm volatile("cli" : : : "memory");
 }
 
 #define K_ARCH_IRQ_DISABLE_DEFINED
@@ -43,7 +43,7 @@ k_arch_irq_state_save(void)
 {
   uint32_t eflags = k_arch_eflags_get();
 
-  asm volatile("cli");
+  asm volatile("cli" : : : "memory");
   return eflags & K_ARCH_EFLAGS_IF;
 }
 
@@ -53,7 +53,9 @@ static inline void
 k_arch_irq_state_restore(int status)
 {
   if (status & K_ARCH_EFLAGS_IF)
-    asm volatile("sti");
+    asm volatile("sti" : : : "memory");
+  else
+    asm volatile("cli" : : : "memory");
 }
 
 #define K_ARCH_IRQ_STATE_RESTORE_DEFINED
@@ -77,7 +79,7 @@ k_arch_xchg(volatile int *p, int new_value)
                "xchgl %0, %1" :
 			         "+m" (*p), "=a" (old_value) :
 		           "1" (new_value) :
-			         "cc");
+			         "cc", "memory");
 	return old_value;
 }
 
